@@ -10436,7 +10436,7 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
     I18N.patchCatalogs({ TOP_CATALOG, SKIN_CATALOG, FSKILL_CATALOG, ULT_CATALOG, BADGE_CATALOG, CONTENDERS, OVERWORLD_NPCS });
     if (bgmBtn && window.SONGHUA_BGM) bgmBtn.textContent = window.SONGHUA_BGM.isMuted() ? t("bgmOff") : t("bgmOn");
     if (muteBtn) muteBtn.textContent = sfx.isMuted() ? t("sfxOff") : t("sfxOn");
-    if (pauseInputLbl) pauseInputLbl.textContent = state.inputMode === "touch" ? t("inputTouch") : (state.inputMode === "gamepad" ? t("inputPad") : t("inputKb"));
+    if (pauseInputLblEl) pauseInputLblEl.textContent = state.inputMode === "touch" ? t("inputTouch") : (state.inputMode === "gamepad" ? t("inputPad") : t("inputKb"));
   }
   if (I18N) {
     I18N.onChange(syncLanguageAll);
