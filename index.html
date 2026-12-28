@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="version" content="2.0.0">
+  <meta name="version" content="2.0.3">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c162c">
@@ -22625,9 +22625,18 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         add(438+Math.sin(a)*47,77+Math.cos(a)*26,46,78,k,.94);
       }
     }
-    if(!sources.length)return;
+    // One pose projection per skater, even between pools of light. Rotate
+    // the sky direction with the camera so it stays fixed on the ice.
+    const day=world===river, reach=day?1:.72;
+    const skyX=(-sunX*cam.cy+sunY*cam.sy)*reach;
+    const skyY=(-sunX*cam.sy-sunY*cam.cy)*reach;
+    const skyStrength=day ? .58 : .39;
     for(const d of draws){
-      if(!d.vol.character&&!d.skater)continue;
+      if(!d.vol.character&&!d.skater){
+        if(day&&!d.bakedSun&&(!cam.gateLight||d!==cam.gateLight.model))
+          castOnIce(d,cam,skyX,skyY,skyStrength);
+        continue;
+      }
       const [x,y]=d.vol.pivot,m=d.M;
       const cx=d.bx+m[0]*x+m[1]*y,cy=d.by+m[3]*x+m[4]*y;
       let sx=0,sy=0,height=0,w=0;
@@ -22639,7 +22648,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         if(q>=1)continue;
         const weight=(1-q)**2*l.power;
         sx+=dx*weight;sy+=dy*weight;height+=l.z*weight;w+=weight;
-        if(weight<.003)continue;
+        if(cam.panorama||weight<.003)continue;
         bulbs.push(l);
         const side=Math.hypot(dx,dy);
         const back=clamp(.42-dy/(side+1),0,1);
@@ -22648,12 +22657,20 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
           rims.push({dx,dy:dy*cam.squash-(l.z-centerZ)*cam.lift,col:l.col,gain:strength*3.15});
         }
       }
-      if(w<.015)continue;
-      const strength=1-Math.exp(-1.5*w);
-      const ax=Math.round(cam.originX+cx),ay=Math.round(cam.originY+cy*cam.squash-d.bz*cam.lift*spread);
-      d.lamp={cx,cy,sources:bulbs,rims,x0:ax-36,x1:ax+36,y0:ay-Math.ceil(62*spread),y1:ay+32};
-      const throwScale=1/Math.max(height*1.22,29*w,Math.hypot(sx,sy)*.78);
-      castOnIce(d,cam,sx*throwScale,sy*throwScale,strength*(d.coverage==null?1:d.coverage));
+      let ux=skyX,uy=skyY,strength=skyStrength;
+      if(w>=.015){
+        if(!cam.panorama){
+          const ax=Math.round(cam.originX+cx),ay=Math.round(cam.originY+cy*cam.squash-d.bz*cam.lift*spread);
+          d.lamp={cx,cy,sources:bulbs,rims,x0:ax-36,x1:ax+36,y0:ay-Math.ceil(62*spread),y1:ay+32};
+        }
+        const throwScale=1/Math.max(height*1.22,29*w,Math.hypot(sx,sy)*.78);
+        const influence=phase(w,.015,day ? .85 : .4);
+        ux=mix(skyX,sx*throwScale,influence);
+        uy=mix(skyY,sy*throwScale,influence);
+        strength=Math.max(skyStrength,1-Math.exp(-1.5*w));
+      }
+      if(cam.panorama)d.shadow={ux,uy,strength};
+      else castOnIce(d,cam,ux,uy,strength*(d.coverage==null?1:d.coverage));
     }
   }
   function festivalLights(cam,battle){
@@ -22990,7 +23007,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         }
       }
       if(nearLens(gx,gy)){
-        shadow(gx,gy,8,4);
         pushVol(draws,keeper.lib.idle[Math.floor(state.time*4)%4],gx,gy,0,rotAxis("z",world===river?-.55:-2.59),pid++,cam);
       }
       if(world===river&&hare)pid=snowTrail(cam,draws,pid);
@@ -22998,11 +23014,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         if(world!==river){
           const {x,y,yaw,vol}=visitorPose(sp,state.time);
           if(!nearLens(x,y))continue;
-          shadow(x,y,8*sp.size,4*sp.size);
           pushVol(draws,vol,x,y,0,rotAxis("z",yaw),pid++,cam,sp.size);
         }else{
           if(!nearLens(sp.x,sp.y))continue;
-          shadow(sp.x,sp.y,8,4.5);
           const vol=sp.lib.cheer[Math.abs(Math.floor(state.time*8+sp.x))%sp.lib.cheer.length];
           pushVol(draws,vol,sp.x,sp.y,0,rotAxis("z",sp.yaw),pid++,cam);
         }
@@ -23010,7 +23024,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       for (const npc of world.npcs) {
         npc.part=0;
         if (!nearLens(npc.x,npc.dj?0:npc.y,npc.dj?Math.hypot(park.models.booth.w,park.models.booth.l)*1.35*.55:0)) continue;
-        shadow(npc.x,npc.y,9,5);
         const nt = Math.max(0, npc.animTimer);
         const vol = npc.animState === "whip"
           ? npc.lib.whip[nt < 0.07 ? 0 : nt < 0.14 ? 1 : nt < 0.24 ? 2 : nt < 0.32 ? 3 : nt < 0.38 ? 4 : 5]
@@ -23021,7 +23034,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         pushVol(draws, pose, npc.x, npc.y, npc.dj?8:0, rotAxis("z",kneeling?credits.championYaw:npc.yaw), pid++, cam,npc.dj?1.28:1);
         if (npc.miniTop) {
           const tx = npc.x - Math.sin(npc.yaw) * 16, ty = npc.y + Math.cos(npc.yaw) * 16;
-          shadow(tx,ty,5,3);
           const wob = Math.pow(clamp(1 - npc.topEnergy / 0.55, 0, 1), 1.5) * 0.48;
           const tRot = mul3(mul3(rotAxis("x", Math.cos(npc.wobblePhase) * wob), rotAxis("y", Math.sin(npc.wobblePhase) * wob)), rotAxis("z", npc.topSpin));
           pushVol(draws, npc.miniTop, tx, ty, 0, tRot, pid++, cam);
@@ -23029,10 +23041,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         }
       }
       cam.coverage=undefined;
-      if(state.mode==="finale")pid=addCompanions(draws,cam,pid,shadow);
+      if(state.mode==="finale")pid=addCompanions(draws,cam,pid);
       const ow=state.mode==="finale"?credits.skater:state.ow;
       const lift=ow.z||0;
-      shadow(ow.x,ow.y,9-lift*.08,5-lift*.05);
       const t = Math.max(0, ow.animTimer);
       const pLib = kidLibs.player;
       const pVol = ow.animState === "whip"
@@ -23042,11 +23053,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       pushVol(draws, pVol, ow.x, ow.y, lift, rotAxis("z", ow.yaw), pid++, cam);
       const accent=state.mode==="overworld"?whipTopPose(ow):null;
       const tx=accent?accent.x:ow.topX,ty=accent?accent.y:ow.topY,tz=accent?accent.z:0;
-      shadow(tx,ty,5-tz*.11,3-tz*.06);
       const pWob = Math.pow(clamp(1 - ow.topEnergy / 0.55, 0, 1), 1.5) * 0.48;
       const pTopRot = mul3(mul3(rotAxis("x", Math.cos(ow.topWobble) * pWob), rotAxis("y", Math.sin(ow.topWobble) * pWob)), rotAxis("z", ow.topSpin));
       const pMiniVol = getCustomTopVol(state.equippedTop, state.equippedSkin, false, true);
       pushVol(draws, pMiniVol, tx, ty, tz, pTopRot, pid++, cam);
+      draws[draws.length-1].skater=true;
       return pid;
 
   }
@@ -23065,8 +23076,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if (!isBattle) {
       pid=gatherSkatersAndScenery(draws,cam,pid);
       actorParts=draws.slice(-2);
-      actorParts[1].skater=true;
-      lightSkaters(draws,cam);
       const ow=state.ow;
       // ---- Harbin Off-Limits West Ice Attraction: Open-Cab Smoking Drift Tractor Towing 6 Snow-Tubes! ----
       if (world===river && ow.x < -340) {
@@ -23133,7 +23142,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         }
         if (visible && Math.hypot(rx - cam.fx, ry - cam.fy) <= LENS_R + 60) {
           const riderPack = propVols.slideRiders[riderIdx];
-          drawGroundShadow(rx, ry, 9, 5, cam, LENS_R);
           if (runningBack) {
             const runVol = riderPack.run[Math.floor(state.time * 10) % riderPack.run.length];
             const runYaw = Math.atan2(-(772 - (718 + laneOff)), -215 - (-3));
@@ -23177,11 +23185,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       if(b.activeUlt)pid=spiritShot(b.activeUlt,cam,draws,pid);
     }
 
-    if(!isBattle&&world===river){
-      const ux=-sunX*cam.cy+sunY*cam.sy,uy=-sunX*cam.sy-sunY*cam.cy;
-      for(const d of draws)if(!d.bakedSun&&(!cam.gateLight||d!==cam.gateLight.model))
-        castOnIce(d,cam,ux,uy,.58);
-    }
+    if(!isBattle)lightSkaters(draws,cam);
     const drawCtx = { originX: cam.originX, originY: cam.originY, squash: cam.squash, lift: cam.lift, light, clipR: isBattle ? 0 : LENS_R };
     const hasRim=drawSceneParts(stage,draws,drawCtx);
     festivalLights(cam,isBattle);
@@ -24795,7 +24799,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
     C.look=mix(C.look,C.target,1-Math.exp(-dt*9));
   }
-  function addCompanions(draws,cam,pid,shadow){
+  function addCompanions(draws,cam,pid){
     const C=credits,t=C.travel,lead=C.skater;
     const companions=[kidLibs.doubao,kidLibs.erya,kidLibs.dazhuang,refLib];
     for(const [idx,i] of [-2,-1,1,2].entries()){
@@ -24805,7 +24809,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       const lib=companions[idx],cheer=t>9&&Math.sin(t*1.4+idx)>.35;
       const poses=u<1?lib.run:cheer?lib.cheer:lib.idle;
       const vol=poses[Math.floor(t*(u<1?10:5)+idx)%poses.length];
-      shadow(x,y,9,5);
       pushVol(draws,vol,x,y,0,rotAxis("z",Math.sign(i)*mix(1.48,.085,easeFilm((u-.56)/.44))),pid++,cam);
     }
     return pid;
@@ -25050,6 +25053,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     const cam={fx:lead.x,fy:lead.y,cy:co,sy:si,R_cam:rotAxis("z",yaw),panorama:true};
     const batch=[];
     gatherSkatersAndScenery(batch,cam,1);
+    lightSkaters(batch,cam);
     pixels.fill(0);
     for(const d of batch){
       const {vol,M,bx,by,bz}=d,piv=vol.pivot;
@@ -25070,12 +25074,29 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       const nearby=range<90;
       const lamp=vol===park.models.balloon||vol===park.models.snowStar||vol===park.models.wheel;
       const blue=12;
-      if(!lamp&&bz<2&&yp<H+12){
+      if(!d.shadow&&!lamp&&bz<2&&yp<H+12){
         const r=base*Math.min(34,vol.h*.27)*size;
         fc.beginPath();fc.ellipse(xp,yp,r,r*.26,0,0,2*Math.PI);
         fc.fillStyle="#08122f62";fc.fill();
       }
       const fade=smooth((radius+42-range)/68);
+      // Project the same pose into the closing perspective view. Leave depth
+      // untouched so the ice shadow can never cover a solid object.
+      if(d.shadow){
+        const {ux,uy,strength}=d.shadow,pts=casterPoints(vol);
+        const shade=packRgba(7,17,42,Math.round(114*strength*fade));
+        for(let i=0;i<pts.length;i+=3*stride){
+          const a=pts[i],b=pts[i+1],c=pts[i+2],h=bz+M[6]*a+M[7]*b+M[8]*c;
+          const depth=-by-M[3]*a-M[4]*b-M[5]*c+uy*h,div=1+k*depth*cs;
+          if(div<.15)continue;
+          const scale=sc/div,len=Math.ceil(scale*size);
+          const x=Math.floor(W*.5+(bx+M[0]*a+M[1]*b+M[2]*c-ux*h)*scale-len*.5);
+          const y=Math.floor(anchor-depth*sn*scale-len*.5);
+          for(let v=Math.max(0,y);v<Math.min(H,y+len);v++)
+            for(let u=Math.max(0,x);u<Math.min(W,x+len);u++)
+              if(!pixels[v*W+u])pixels[v*W+u]=shade;
+        }
+      }
       for(let l=0;l<surf.count;l+=stride){
         const a=surf.x[l],b=surf.y[l],c=surf.z[l];
         const dx=bx+M[0]*a+M[1]*b+M[2]*c;
