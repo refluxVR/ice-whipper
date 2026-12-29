@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="version" content="2.0.12">
+  <meta name="version" content="2.0.18">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c162c">
@@ -34,8 +34,9 @@
       display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; overscroll-behavior:none }
     body { height:100dvh; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px) }
     .shell { width:100%; height:100%; max-width:1280px; max-height:800px }
+    /* Focusing a control must not scroll the enlarged canvas and HUD together. */
     .stage-wrap { container-type:size; position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center;
-      overflow:hidden; touch-action:none; background:linear-gradient(180deg,#10203c,#1c3562 52%,#132548) }
+      overflow:hidden; overflow:clip; touch-action:none; background:linear-gradient(180deg,#10203c,#1c3562 52%,#132548) }
     #game-canvas { display:block; width:auto; height:auto; max-width:100%; max-height:100%; width:min(100%,160cqh); cursor:none; touch-action:none }
     canvas,img { image-rendering:pixelated }
     img { pointer-events:none; -webkit-user-drag:none }
@@ -282,7 +283,8 @@
     .p-stat-val { width:35px; text-align:right }
     .whip-track { height:3px; margin-bottom:5px }
     #whip-meter { width:100%; height:100%; background:#7ef0bd; transform-origin:left }
-    #whip-meter.queued { background:var(--sun) }
+    #whip-meter.recovering { background:#75caff }
+    #whip-meter.queued { background:#efffff }
     .action-menu { left:auto; right:var(--gap); width:207px; padding:7px }
     .action-head { text-align:center; color:var(--sky); font-size:12px; font-weight:750; margin-bottom:6px }
     .action-list { display:grid; gap:6px }
@@ -303,8 +305,8 @@
     .p-stat-row { line-height:1.5 }
     #dlg-text,#res-quote,#region-info,.ctrl-card { text-wrap:pretty; word-break:normal; overflow-wrap:break-word }
     #res-meta,.res-banner,.parch-badge-tag,.modal-head>span:first-child,
-    #scratch-result,#scratch-hint,#scratch-quote,#shop-npc-quote,#dlg-tip { text-wrap:balance }
-    :lang(ja):is(#dlg-text,#res-quote,#scratch-result,#scratch-quote,#shop-npc-quote,#dlg-tip) { line-break:strict; text-wrap:balance }
+    #frost-result,#frost-hint,#frost-quote,#shop-npc-quote,#dlg-tip { text-wrap:balance }
+    :lang(ja):is(#dlg-text,#res-quote,#frost-result,#frost-quote,#shop-npc-quote,#dlg-tip) { line-break:strict; text-wrap:balance }
     #hud-enemies .e-row span:last-child { white-space:nowrap }
     @container (max-width:1000px) {
       .e-row { font-size:12px; gap:1px; flex-direction:column; margin-bottom:3px }
@@ -382,7 +384,7 @@
     .modal-backdrop { z-index:26 }
     .modal-panel,.pause-panel { display:flex; flex-direction:column; width:100%; max-width:800px; max-height:100%; overflow:hidden; overflow-wrap:anywhere; border-radius:16px }
     .pause-panel { max-width:690px }
-    #scratch-overlay .modal-panel { max-width:550px }
+    #frost-overlay .modal-panel { max-width:550px }
     .modal-head,.pause-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:15px 20px; border-bottom:1px solid var(--line); font-size:18px; font-weight:850; flex:none; background:#1e3c60 }
     .coin-pill,#pause-input-lbl { flex:none; color:var(--sun); font-size:13px; font-weight:750 }
     .coin-pill { padding:5px 10px; border-radius:8px; background:#12223c }
@@ -391,7 +393,7 @@
     .pause-footer { flex:none; padding:12px 18px 15px; border-top:1px solid var(--line); background:#142d4a }
     .sec-title { font-size:15px; font-weight:800; color:var(--sky); margin-bottom:9px; display:flex; align-items:center; justify-content:space-between }
     .badge-grid,.ctrl-grid,.settings-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
-    .badge-slot,.ctrl-card,.scratch-stage,.wardrobe-preview-box { border:1px solid #345172; background:#0e213b; padding:12px; border-radius:10px }
+    .badge-slot,.ctrl-card,.frost-stage,.wardrobe-preview-box { border:1px solid #345172; background:#0e213b; padding:12px; border-radius:10px }
     .badge-slot { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:650; color:#bdcfe1 }
     .badge-slot.got { color:var(--sun); border-color:#ad8742 }
     .badge-slot span:last-child { flex:none }
@@ -400,13 +402,13 @@
     @container (min-width:700px) { .settings-row { grid-template-columns:repeat(4,minmax(0,1fr)) } }
     .shop-npc-bar { display:flex; align-items:center; gap:12px; padding:10px 12px; margin-top:12px }
     .shop-npc-bar img { width:110px; height:110px; margin:-26px 0 -6px -8px; align-self:flex-end; flex:none }
-    #shop-npc-name,#scratch-npc-name { font-size:16px; font-weight:850 }
-    #shop-npc-quote,#scratch-quote { font-size:14px; margin-top:4px; line-height:1.5 }
+    #shop-npc-name,#frost-npc-name { font-size:16px; font-weight:850 }
+    #shop-npc-quote,#frost-quote { font-size:14px; margin-top:4px; line-height:1.5 }
     .tab-row { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
     .tab-btn { font-size:14px; padding:6px }
-    .scratch-stage { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center }
-    #scratch-canvas { width:420px; max-width:100%; height:auto; touch-action:pan-y; background:#1a2444; border:2px solid var(--sun); border-radius:8px }
-    #scratch-canvas.scratching { touch-action:none }
+    .frost-stage { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center }
+    #frost-canvas { width:420px; max-width:100%; height:auto; touch-action:pan-y; background:#1a2444; border:2px solid var(--sun); border-radius:8px }
+    #frost-canvas.rubbing { touch-action:none }
     #wardrobe-overlay .modal-panel { height:100%; max-height:650px }
     #wardrobe-overlay .modal-body { flex:1; overflow:hidden }
     .wardrobe-layout { display:grid; flex:1; min-height:0; grid-template-columns:37% minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:14px }
@@ -461,7 +463,7 @@
       .modal-head,.pause-header { padding:6px 10px; font-size:14px }
       .pause-footer { padding:6px 10px 9px }
       .modal-body { padding:6px 8px }
-      #scratch-canvas { width:90cqh }
+      #frost-canvas { width:90cqh }
       .mode-chip,.icon-btn { min-height:36px }
     }
     @container (max-height:350px) and (max-width:479px) {
@@ -1087,7 +1089,7 @@
       .modal-head,.pause-header { padding:6px 10px; font-size:14px }
       .pause-footer { padding:6px 10px 9px }
       .modal-body { padding:6px 8px }
-      #scratch-canvas { width:90vh }
+      #frost-canvas { width:90vh }
       .mode-chip,.icon-btn { min-height:36px }
     }
 @media (max-height:350px) and (max-width:479px) {
@@ -1514,30 +1516,30 @@
         </section>
       </div>
 
-      <!-- NPC Stall 2: Ticket Seller Modal (幸运刮刮乐) -->
-      <div id="scratch-overlay" class="modal-backdrop hidden">
+      <!-- NPC Stall 2: Printmaker Modal (冰花拓印) -->
+      <div id="frost-overlay" class="modal-backdrop hidden">
         <div class="modal-panel ffta-box">
           <div class="ffta-bar modal-head">
-            <span id="scratch-header-title">🎟 幸运刮刮乐</span>
-            <span id="scratch-coins" class="coin-pill">🪙 60</span>
+            <span id="frost-header-title">❄ 冰花拓印</span>
+            <span id="frost-coins" class="coin-pill">🪙 60</span>
           </div>
           <div class="modal-body">
             <div class="shop-npc-bar">
-              <img id="scratch-npc-img" alt="刮刮乐姐姐" />
+              <img id="frost-npc-img" alt="拓印姐姐" />
               <div style="flex:1;">
-                <div id="scratch-npc-name">刮刮乐姐姐</div>
-                <div id="scratch-quote">20币一张！三个图案一样就中「限定隐藏款陀螺皮肤」，两个一样也有金币返奖哦～</div>
+                <div id="frost-npc-name">拓印姐姐</div>
+                <div id="frost-quote">每张 20 币，图案随机。三个一样送限定涂装，两个一样返 15 币。</div>
               </div>
             </div>
-            <div class="scratch-stage">
-              <div id="scratch-hint" style="font-size:12px;font-weight:900;color:#ffe97a;">用鼠标或手指在银色涂层上来回刮开三个幸运区！</div>
-              <canvas id="scratch-canvas" width="420" height="170"></canvas>
-              <div id="scratch-result" class="px-txt" style="font-size:14px;font-weight:900;color:#7ef6ff;min-height:22px;text-align:center;">点击下方「买一张刮刮乐」开始试试手气！</div>
+            <div class="frost-stage">
+              <div id="frost-hint" style="font-size:12px;font-weight:900;color:#ffe97a;">按住来回擦，拓出三格花纹。</div>
+              <canvas id="frost-canvas" width="420" height="170"></canvas>
+              <div id="frost-result" class="px-txt" style="font-size:14px;font-weight:900;color:#7ef6ff;min-height:22px;text-align:center;">点击下方「拓印一张」开始拓印。</div>
             </div>
           </div>
           <div class="pause-footer" style="justify-content:space-between;">
-            <button id="btn-scratch-buy" class="px-btn gold">🎟 买一张刮刮乐 (20🪙)</button>
-            <button id="btn-scratch-close" class="px-btn">← 离开小摊</button>
+            <button id="btn-frost-buy" class="px-btn gold">❄ 拓印一张 (20🪙)</button>
+            <button id="btn-frost-close" class="px-btn">← 离开小摊</button>
           </div>
           <div class="ffta-trim-bot"></div>
         </div>
@@ -2135,7 +2137,7 @@ function decodeStripVolume(slices, meta, { normals = null, materials = null, emi
         _lazyOcc: null, _lazyRgb: null, _lazyNorm: null, _lazyMat: null, _lazyEmi: null, _lazySurf: null,
     });
 }
-// Kept out of decodeStripVolume so V8's shared closure context cannot retain decode scratch buffers.
+// Kept out of decodeStripVolume so V8's shared closure context cannot retain temporary decode buffers.
 function attachLazyVolumeViews(raw) {
     const vol = raw;
     const { w, l, h, strideZ, voxId, vPal, vMeta, palRgb, sliceBounds, sliceNonEmpty } = vol;
@@ -2284,6 +2286,7 @@ function decodeAtlasPart(atlasImages, rigMeta, partMeta) {
         isAtlas: true,
     });
 }
+let normalMask = new Uint8Array(0);
 /**
  * Estimate crisp outward 3D unit normals per occupied voxel by blending 6-neighbor gradients
  * with a 3x3x3 Sobel kernel, storing quantized Int8 triples on `vol.vNorm`.
@@ -2291,7 +2294,24 @@ function decodeAtlasPart(atlasImages, rigMeta, partMeta) {
 function computeNormals(vol) {
     const { w, l, h, strideZ, voxId, occCount } = vol;
     const vNorm = new Int8Array((occCount + 1) * 3);
-    const at = (x, y, z) => x >= 0 && x < w && y >= 0 && y < l && z >= 0 && z < h && voxId[z * strideZ + y * w + x] !== 0 ? 1 : 0;
+    // A one-cell empty border handles all six faces, even on thin
+    // models. Reuse the occupancy mask when baking a sequence of poses.
+    const row = w + 2, plane = row * (l + 2), size = (h + 2) * plane;
+    if (normalMask.length < size)
+        normalMask = new Uint8Array(Math.ceil(size / 65536) * 65536);
+    const mask = normalMask;
+    mask.fill(0, 0, size);
+    for (let z = 0; z < h; z++) {
+        for (let y = 0; y < l; y++) {
+            let i = z * strideZ + y * w, j = (z + 1) * plane + (y + 1) * row + 1;
+            for (let x = 0; x < w; x++) mask[j++] = voxId[i++] ? 1 : 0;
+        }
+    }
+    // Separable [1, 2, 1] weights on a face of the Sobel kernel.
+    function face(c, a, b) {
+        return 4 * mask[c] + 2 * (mask[c-a] + mask[c+a] + mask[c-b] + mask[c+b])
+            + mask[c-a-b] + mask[c+a-b] + mask[c-a+b] + mask[c+a+b];
+    }
     for (let z = 0; z < h; z++) {
         const zB = z * strideZ;
         for (let y = 0; y < l; y++) {
@@ -2300,28 +2320,21 @@ function computeNormals(vol) {
                 const sid = voxId[rB + x];
                 if (!sid)
                     continue;
-                const gnx = at(x - 1, y, z) - at(x + 1, y, z);
-                const gny = at(x, y - 1, z) - at(x, y + 1, z);
-                const gnz = at(x, y, z - 1) - at(x, y, z + 1);
-                let snx = 0, sny = 0, snz = 0;
-                for (let dz = -1; dz <= 1; dz++) {
-                    const wz = dz === 0 ? 2 : 1;
-                    for (let dy = -1; dy <= 1; dy++) {
-                        const wy = dy === 0 ? 2 : 1;
-                        const wzy = wz * wy;
-                        snx += wzy * (at(x - 1, y + dy, z + dz) - at(x + 1, y + dy, z + dz));
-                        sny += wzy * (at(x + dy, y - 1, z + dz) - at(x + dy, y + 1, z + dz));
-                        snz += wzy * (at(x + dy, y + dz, z - 1) - at(x + dy, y + dz, z + 1));
-                    }
-                }
+                const i = (z + 1) * plane + (y + 1) * row + x + 1;
+                const gnx = mask[i-1] - mask[i+1];
+                const gny = mask[i-row] - mask[i+row];
+                const gnz = mask[i-plane] - mask[i+plane];
+                const snx = face(i-1, row, plane) - face(i+1, row, plane);
+                const sny = face(i-row, 1, plane) - face(i+row, 1, plane);
+                const snz = face(i-plane, 1, row) - face(i+plane, 1, row);
                 let nx = snx * 0.125 + gnx * 0.75;
                 let ny = sny * 0.125 + gny * 0.75;
                 let nz = snz * 0.125 + gnz * 0.75;
                 const mag = Math.hypot(nx, ny, nz);
                 if (mag < 1e-4) {
-                    const openZ = !at(x, y, z - 1) && !at(x, y, z + 1);
-                    const openX = !at(x - 1, y, z) && !at(x + 1, y, z);
-                    const openY = !at(x, y - 1, z) && !at(x, y + 1, z);
+                    const openZ = !mask[i-plane] && !mask[i+plane];
+                    const openX = !mask[i-1] && !mask[i+1];
+                    const openY = !mask[i-row] && !mask[i+row];
                     if (openZ) {
                         nx = 0;
                         ny = 0;
@@ -2860,6 +2873,18 @@ function rasterSlicePlane(stage, vol, M, bx, by, bz, partId, originX, originY, s
             left=Math.max(left,Math.ceil(center-radius));right=Math.min(right,Math.floor(center+radius));
             if(left>right)continue;
         }
+        // In an upright stack the horizontal source coordinate is
+        // independent of screen Y. Intersect its extent once per slice.
+        if(vertical){
+            if(duDx>1e-7){
+                left=Math.max(left,minX+Math.ceil((uLo-uRow)/duDx-1e-9));
+                right=Math.min(right,minX+Math.floor((uHi-uRow)/duDx+1e-9));
+            }else if(duDx< -1e-7){
+                left=Math.max(left,minX+Math.ceil((uHi-uRow)/duDx-1e-9));
+                right=Math.min(right,minX+Math.floor((uLo-uRow)/duDx+1e-9));
+            }else if(uRow<uLo||uRow>uHi)continue;
+            if(left>right)continue;
+        }
         for (let py = minY; py <= maxY; py++, uRow += duDy, vRow += dvDy, dRow += ddDy) {
             let xA = left, xB = right;
             if (!vertical&&clipR2 > 0) {
@@ -2874,7 +2899,7 @@ function rasterSlicePlane(stage, vol, M, bx, by, bz, partId, originX, originY, s
                 if (cMaxX < xB) xB = cMaxX;
                 if (xA > xB) continue;
             }
-            if (duDx > 1e-7) {
+            if (!vertical && duDx > 1e-7) {
                 const a = minX + Math.ceil((uLo - uRow) / duDx - 1e-9);
                 const b = minX + Math.floor((uHi - uRow) / duDx + 1e-9);
                 if (a > xA)
@@ -2882,7 +2907,7 @@ function rasterSlicePlane(stage, vol, M, bx, by, bz, partId, originX, originY, s
                 if (b < xB)
                     xB = b;
             }
-            else if (duDx < -1e-7) {
+            else if (!vertical && duDx < -1e-7) {
                 const a = minX + Math.ceil((uHi - uRow) / duDx - 1e-9);
                 const b = minX + Math.floor((uLo - uRow) / duDx + 1e-9);
                 if (a > xA)
@@ -2890,7 +2915,7 @@ function rasterSlicePlane(stage, vol, M, bx, by, bz, partId, originX, originY, s
                 if (b < xB)
                     xB = b;
             }
-            else if (uRow < uLo || uRow > uHi)
+            else if (!vertical && (uRow < uLo || uRow > uHi))
                 continue;
             if (xA > xB)
                 continue;
@@ -4995,7 +5020,7 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
     return out;
   }
 
-  // ---- Skin Palettes for Customizable 3D Tops & Hidden Scratch-Off Skins ----
+  // ---- Skin Palettes for Customizable 3D Tops & Hidden Frost Prints skins ----
   const TOP_SKIN_PALETTES = {
     default: null,
     glacier: { a: "#44c2ff", b: "#184e88", trim: "#e6f8ff", core: "#7ef6ff", glow: true },
@@ -6241,10 +6266,10 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
     return v.build({ normals: true });
   }
 
-  // ---- NPC Stall 2: Ticket Seller's Lucky Booth (幸运刮刮乐小摊) ----
-  function buildScratchStall() {
+  // ---- NPC Stall 2: Frost Prints booth (冰花拓印小摊) ----
+  function buildFrostStall() {
     const W = 40, D = 26, H = 38, cx = 20, cy = 13;
-    const v = createVolume(W, D, H, { name: "scratch_stall", pivot: [cx, cy, 0] });
+    const v = createVolume(W, D, H, { name: "frost_stall", pivot: [cx, cy, 0] });
     const TEAL = hex("#1c8c9e"), GOLD = hex("#ffd844"), RED = hex("#e62e52"), CREAM = hex("#fff4cc");
     box(v, 4, 5, 0, 36, 20, 12, TEAL, MAT_SATIN);
     box(v, 3, 4, 11, 37, 21, 13, GOLD, MAT_CHROME);
@@ -6289,7 +6314,7 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
     buildXmasLightPine,
     buildSantaHatPine,
     buildTopShopStall,
-    buildScratchStall,
+    buildFrostStall,
     buildHare,
     buildShoreWall,
     buildParkBench,
@@ -6317,7 +6342,7 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
     doubao: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAWlBMVEUAAAAiHBsrIh4aFhaZW1DPuKqvmIwwKChlVVDu18fvya9INjKuiGjpwqmunJnOpo5jSjSSZTbSmE0zHh/cn1zvupg0NVNJTHA/QWZHS3VnZoWNRkCDfIxvODcNukmvAAAAAXRSTlMAQObYZgAAA/FJREFUSMfNluuSmzAMheu7sY1tCDaXJO//mj0ySdudQuj+q2ay2U34ONKRkPfHj/8tGOMI9l2MC6koNBPfA41VnaOQ/luiIuyYc11vvqFpmHZqB5Wy/B9NEQxhg3I9uD7qZK+T5UKIPAzjOA4GVSoVo9ZRXoM3n/M4tRiz994SmK5AxsRAxCsI5VZqHT77yswQAl0/5GFsNN2EC68/u2r40BIcWoXT/iJ5bzj/qIcLd2xqxH4PRM6fQObH6U+sQUEHiddgxDlJroxvbAyAEK7rouo64GdVwhfq3PBWy1l3ndMYnaRdp2KnuThJlNrW3CAe06YxNBGg0vRSThp2DI7NS5LLMnRdj2s7RWqhpz9UDIeg8GMept0T5XR61SZjtAb9lwoDe5grM+j5Lqc7F6Prko7BC86Y4YJ5DfrEnt3VrChHqksbzow3Jk8eb5xJeQLyQKOmyUrUZYEYa71MpWDQiT0eV7QDepKkEpzwjJtsbQ6luORxA5NxoyOS+YHy7Fqe1hg8T1CVBaHp2cpQ9Uf7DuCQAzqnXcJk4rIQbLK5uIJffZB7uvwIzBr9VlF6QbnZPjWoJJ+kdcH4DLMOJtbcLCinJLKEKya4vkeBEuk6GISPrTkedBFosiTeemusT7RObSrSlr7I7KnqY5JjOrQ0ochQcgZYSsAdkC/0wgSQHYNCJhUtL1NA76RPlKgrMKzQHSyjPh6CzNIS5KmMVJUlsDQ5/LQ2Cm/O9hUG0nIjIZnK7yC+g1vcn+8ABuM8l9jdL+j9nnw8MebtD8YKvaAid6Bv+fZT0Ozz4YGHCOb5ZmkzszhCp5KvTwBKdmpWFheUDgWqfbo6rHBy48FNJTTJPmFhpYTRCxeC3KBKll1JO+kmrBAVXProDE7S0OlqeJ5AyEDewhbs1uLFhd4csUGN4SFMk7QkCnHoXTnDl3Xb8P+CFTiMpzuX1Eg8UJcF1nVdlu3xUMpZlqXF8QYOT+GFo+AoIPuIIGlTsJxvHk6LT0UyU+d5fYWyN3l/PoH4u2dYCOJ8dFitptb5D1DewT7v95vF8+ZPSFi6rg9t60Lo5gi83yXiDknYfbKOGTh86+K8AF1UZKT3Cm+WWfNTblVuWx/OzbUuSovnL+7Oa43p5MRZ1xln1IotF7d1rlpjtT6fv8AtWsZOuOj0grW6LdSRalVba89XpjjiMIt/oaKuC85qvOKrG3XusJ2eT09xq0uMArVU8RWFocvDqRXc9u7jPGtLZbZ0scZ8XeFe/ZIvY/hIqXXrHIDlrQkRgnZQ0TXocf0C8nnZum1FfS3JNwhjqYc7SHNMX33R5Libe6yuFVh3ybkpvsCbTTTIlYb51c6f0P5YiX4E4R4AAAAASUVORK5CYII=",
     erya: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAWlBMVEUAAAAjHBsaFhUkIB5RRUdrUU4yKipMQT/t1cWwmI1gXmq7opfRoprjyrqaameihnbId21FODnwu5nQkmvtwabFe4NLPkH6x6V0NjBocJCEkLV7hqmPm8K8eoHFw3XjAAAAAXRSTlMAQObYZgAAA/pJREFUSMfdlut2ozoMhWvLFtg4AkHBB9K8/2uebZOkmQZmzvw9Wr2txh+Sti7m4+N/YMbCiOhvOXIexuZvQPgytmmLhdiR5f8K+hC6Ll12a6V3lpjMn7wx2VCdXR7WBh7SwL8ljQmXlC6/WJuippScNr9BNeJg+ysozjtJSdJwqpN1lx8QHnOxMqZhmOD0DKT+8m47mKZpGLwey8uxuHtJ8P4nApUBoGho7FGcUsMMT7LruvLzM3nj04wsg9dDsAeYuqe77tvcAG1A8hFXwfQoRaocnLgiae9TaljkWJwChoeqFROP2IiM8Y4L1hyC5HH8Jb3QC1vLuiij3bTvur7r+R01rn0mWN011rA651S9cwtL2P/5Hqhvu+5FFkfqlgZNIzxNqovtO6AHqlJs78IULrAp3prJu+T9OLFTFpDvHim8liGoAeYXSepGcWMWVRvxyduEGHote9dUzuk0cp/FfebJs3If9E0bonsdan4NuWo6Jp6y+DwKQIrhYKzIh6c/sVw5luQajwYfx5wbVNIfNpxv71ykosuijr30Yx7L15hKrHQIukcBva0cilixYnliZj1uOJV2T7DnEig49hnJNX11GBHq0TASdW311wXiu0OVPKJXpYAtJoqOXBKH+xjVDEt/skf5pNvBnCYocxQr+b7bM6TKEVo0Z39p8WtPsz8GP6xWrjos/njxSK1t+2kHp3SyG01TYhUosyhhOzlGjnn8zHdhx7MVZ7h/KEPo6gmFkwdTQ03nS1VSb3hxavpxkCl7/w3m4vGMNE3feYSq1OdpmHLq87e7lCdzTnKfnCk9kiD/mL+58R/JQnp+dViM6+CJMRNAX8ABc1Ka9ZQ0ptwuKAf2m7xIOmZfNtD5TQdnOsyI1lo/QVrEu9tkVHk5vVwh6lJDwlbEhQFUMFohBHQ+QP2NPItio6lZt23VxXsZhOq7hykg7PSiKwFV8Lp9bTFGhwKtsVxvVOQ+TbLkCE6v163Y17ZGR3HdcNsg/HOwfFgsrrAHGzVuK153arCHWRImA1PBJdDrusY7Crtu0e4PPdTHUN00atevenqNO1u+ncHHJY8jeYypGbKJ9zir2/pnNObjPFbrB1fiwXxYil/bw20RF8+0iNTdDnZrbTdn9DbPImg7F/cEi1Ab+UEtDszu50shlTo1g+otzfMcasM+5flayc+zNyL8FmxZ+3W3wdsQwMItnrV7LdztFrTctcuP6UIp0GyEDhX0520ncQzLBJoYCeJL95d9+yos0VKXN27sOeCM7D51ua7Ylm5lPw9eUhlVtOTLkBiuHEm4wcqhAs6erkWcbVsYj8E7i0Jade8gy1y42+yhxXxLT9DxDXHMwRt9gv8CVk9Z4ka6ohIAAAAASUVORK5CYII=",
     player: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAV1BMVEUAAAAjHBsoIR4yKCRWRzp0a01sVEZ0ak5dUEdKNS8cFxeXdmSxinSObVtwTTNxNjSQRz6XSESmWk7os5HXm2P5xJ/UpYfxvZnQvrO5hUSSYDm1gT/Ul0qpShtOAAAAAXRSTlMAQObYZgAAA8tJREFUSMftlul2qzoMhWtL2MgD83BD8v7PebcMaXIS0tXz/2ilJFA+bw2W4Ovrn/2tGWvJHmbM7zni6mGO7C/VjCGvVlXe1TXXDNFfqBqpXVFSlICEYMox/Awbcr7yhYOSi3dzIuZnrlBqTHWdni3/4LBlf3CeKOrdMR+mqvRZz/tDka1TKh5go4fkzUeuiOHDwatzd7HcZl3hA3iPT1XZxIeXzjVd5xx+fAAPL71jKOYnsFXrP4L2LsgKPilGJXucImMfQV8xv4JZBV05JXMOwkuYqwqYH2APd8svOQerWtX25OSH4MPiuSKoat8AmUMdj7J/W3E1vGN0NJMqOrYWQUVUAlaXo/PnMWoVH9uUkUDcx+gMbSpt54ALbN5704gvajWanqucMoYAkQxMkoREhBU/K79oTvQGjTQnNkRW0ig8zQ6gSwbT5APooMGl+1MSK0JxXvI4J0Lp0xTInILk0IH7xKgUNExxZE7rPKVF4jyS8On4QUzOH4aNaonrZR0TS1znJc1zshI5fJ2Rta/2KbVzUFmXmBuSvM5jFkuxPgePWeNLTpGPAsaaOGmcDoq1+RFUT41nSvO6zv+lsOh3LcSnriLC740DMKAQUASRZFzXcfaOOHt5B4PWcY8xxyWGbkmpgOOy6hcuCZ/sciPH0MAfho3koWCFKccxGTRcfC2I2bu4gBiLxNOQ1j9sTOgeH193HcA9L0UQKZyn5U9wVtBFth9BnYti4ej4RM0ADbaxTy8Dq4BVyuhhnd/YlYyyP/yckFZtdI4vs9VgH1cIzhfOa0fly3RPDxK8LlYK6MILmGJ8PF3A0TRO0Pl2Vag+A63Nj8cSB7IGEzlNigJC/bNRjOv49hgwWctXONq269ZICHG6RJcWCJbMqCAa/K0fmUllHDW3YpcN80AwcKSuMXPwf0w9Phk6IWBYEJnA2+2ONjYYappGjL6A8Om0KqKITZpmU9tZuCx60hjS94rTfoRPaNYCXIcN9OVgSXBRqOTwFNSZQipWiO2bLGeXBmpWzlAdazp5raHtWu6G03duu207aM4UxVDX913fGnMQ1+2w2y0CIXl/8zAGetIPw9APfdeKNEdi75nagjUnilYw79u+12fv0PdDB7JpnoK86HNA6/VaCWgoJvqBv/0Af21zHe4cm65tu/Z1miM+3N2qZt/rEr2edRLsdlHbMNcF6/bty2uAUe4A4Cd1gy6A+1BZfcphM2220ytd+xSmsa2Gd3CwTqUHLIS/2/VyKWXZJTXlj8xQB6P2GxykHfaVhI4yYu8IFoRjZUL+DyHWVMmybumHAAAAAElFTkSuQmCC",
-    scratcher: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAVFBMVEUAAAAkHRsjHBs3KSYwKihMNTCCPkCVR0htNzqHSEV3UkRYQjlvTkNmRzySb13wu5n0wJ7PqpHOknLuya7RsZupiXZbYl/x3c5NQkKzmIfdwq1bbWwZKxElAAAAAXRSTlMAQObYZgAABCRJREFUSMfFltmWmzAQREdL26ANBBKD8P//Z6ol4wUvyVs6dg4euFT1gsTPz/8PIUU7kFLI9lX/wmlF7TpFt/gXUKrTmaRAdOdbdPj5N5+qO3dKUt/354fo+07+Bez6jqh7om6q30AlqDud30SPBL5Kqu4FaXH+ZhadOMh1HTvnOJ9IfjIrD8n1DNQynSr7KUtB/fXy/nw/6AxQfD+Dkm4qlTt1BhgJrbSQmAIcvue6PakGdtwYpZR1noLH9Ki3nBB0q0Z1CmUSyllvjKVhCOS8fkcKdS/jqXFKe+Os6cEM4xjIePWmIfIO9jW/TpAxhiwqQ2EchtFR718lrwW994E0tHqrHDgzMhjJGieOmrI7csitN1RVJ3DDOAfh+pfCPoFIT4FzV64aHZOxbP4wsJpqQVr/T50iB8xZ8qb3ygVw4xAj384+gdeS1v6dWM9weAUF9DBGgPwhTQfFVlJufO0eVa4a9RTnsWLjhLaiJQfFUxs1fhZU4xy43lIchxwiuHHR9o3i6bRz3HX2ieIb6+KYMayRy/q7Gu0PVcW8HTjjUVbycSy2KMvc8Juz8uq1HTW0QjHd1apSeRzc9usocUPwz74ulE2SUH/HfbAeGBHAOP/GqdZ0nIYgjl5hVl2nGkFYkwE6H1hmGNt3RL7iWJ06BFIzxR7JO8oRd4njjvHQjVEr/6IJt9UnTGJuKAxTb31uJocdRCedOz6WwjWffM7paQoheBPnK1mnoAg++1xZqbyrUTmr4zCFGKzLVW+ME2LOGqfNM4i0nW+gYdAMA18ZQrU54kccBofaeP+41gnBEDHTQKWxXMxTtVhJjiKtc88zUEGqDFHLVJC1ahp2jP83AuBzO4T2uFUFwXjUVvFiGqaJH/3Gzegig88ZijuIZwCTg36RyAPXJNeHYx5xwpvjsEruuSLbUsUtvHd1uFFOLHUuT8VJ/PV1Mcfay8u25xGvR6zPDyKL2rq1Yxd4t3mIdjHrKq35kwtmAF2oIH5/2AN+NOaJtwqzLPh4SSXOMS8hx8E6ozl+PoTAxiTL71yjqJJSSVsJBuOQzPd9XIiytZjT6spWthjnlEvZgvz67qDDvO0xh7XEDUxMwLECfXlLEqpyc6PRcWjCbEoxqJTyR7dCKkDzNl/RudgQNySassoxbh9J1M3mnMClwjhIH0oqW4I2DM/5jVu8JerL5aK1XCC6ijRX7dnaWGJxApa37Te8aAq9LJcai6aV9KqwFBY2fLFbyWU1LXctn991qtplJ3GXy7quGJYA2UwJDRV53lJYxLLoA7csu+Zl1e1oWbXFgwTz2yZxjyz1ijMPpFyYW9ed1OvNN8eac9Y+pXXFvXCpvmUKA2uVWnfywTpwKddFliKrC1x2B28K6272CQyQkSXLemp5BPUNXN6BJiyLyEEuj+Af80JhSEbSA/0AAAAASUVORK5CYII=",
+    printmaker: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAVFBMVEUAAAAkHRsjHBs3KSYwKihMNTCCPkCVR0htNzqHSEV3UkRYQjlvTkNmRzySb13wu5n0wJ7PqpHOknLuya7RsZupiXZbYl/x3c5NQkKzmIfdwq1bbWwZKxElAAAAAXRSTlMAQObYZgAABCRJREFUSMfFltmWmzAQREdL26ANBBKD8P//Z6ol4wUvyVs6dg4euFT1gsTPz/8PIUU7kFLI9lX/wmlF7TpFt/gXUKrTmaRAdOdbdPj5N5+qO3dKUt/354fo+07+Bez6jqh7om6q30AlqDud30SPBL5Kqu4FaXH+ZhadOMh1HTvnOJ9IfjIrD8n1DNQynSr7KUtB/fXy/nw/6AxQfD+Dkm4qlTt1BhgJrbSQmAIcvue6PakGdtwYpZR1noLH9Ki3nBB0q0Z1CmUSyllvjKVhCOS8fkcKdS/jqXFKe+Os6cEM4xjIePWmIfIO9jW/TpAxhiwqQ2EchtFR718lrwW994E0tHqrHDgzMhjJGieOmrI7csitN1RVJ3DDOAfh+pfCPoFIT4FzV64aHZOxbP4wsJpqQVr/T50iB8xZ8qb3ygVw4xAj384+gdeS1v6dWM9weAUF9DBGgPwhTQfFVlJufO0eVa4a9RTnsWLjhLaiJQfFUxs1fhZU4xy43lIchxwiuHHR9o3i6bRz3HX2ieIb6+KYMayRy/q7Gu0PVcW8HTjjUVbycSy2KMvc8Juz8uq1HTW0QjHd1apSeRzc9usocUPwz74ulE2SUH/HfbAeGBHAOP/GqdZ0nIYgjl5hVl2nGkFYkwE6H1hmGNt3RL7iWJ06BFIzxR7JO8oRd4njjvHQjVEr/6IJt9UnTGJuKAxTb31uJocdRCedOz6WwjWffM7paQoheBPnK1mnoAg++1xZqbyrUTmr4zCFGKzLVW+ME2LOGqfNM4i0nW+gYdAMA18ZQrU54kccBofaeP+41gnBEDHTQKWxXMxTtVhJjiKtc88zUEGqDFHLVJC1ahp2jP83AuBzO4T2uFUFwXjUVvFiGqaJH/3Gzegig88ZijuIZwCTg36RyAPXJNeHYx5xwpvjsEruuSLbUsUtvHd1uFFOLHUuT8VJ/PV1Mcfay8u25xGvR6zPDyKL2rq1Yxd4t3mIdjHrKq35kwtmAF2oIH5/2AN+NOaJtwqzLPh4SSXOMS8hx8E6ozl+PoTAxiTL71yjqJJSSVsJBuOQzPd9XIiytZjT6spWthjnlEvZgvz67qDDvO0xh7XEDUxMwLECfXlLEqpyc6PRcWjCbEoxqJTyR7dCKkDzNl/RudgQNySassoxbh9J1M3mnMClwjhIH0oqW4I2DM/5jVu8JerL5aK1XCC6ijRX7dnaWGJxApa37Te8aAq9LJcai6aV9KqwFBY2fLFbyWU1LXctn991qtplJ3GXy7quGJYA2UwJDRV53lJYxLLoA7csu+Zl1e1oWbXFgwTz2yZxjyz1ijMPpFyYW9ed1OvNN8eac9Y+pXXFvXCpvmUKA2uVWnfywTpwKddFliKrC1x2B28K6272CQyQkSXLemp5BPUNXN6BJiyLyEEuj+Af80JhSEbSA/0AAAAASUVORK5CYII=",
     race: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAUVBMVEUAAAAlHRw1KSckHBtLNzJoOzWSUEOqWEdySDeWblv/3K/4x6GynIlsWlFWQTuxckrFb1sxKinTlXTyuJFPTk20g1GUYDvKj0S4gT4mPkgzZ2szy7mmAAAAAXRSTlMAQObYZgAAA+1JREFUSMfNltt24yoQRAdocCMkEAhdrP//0KlGdiY+xySZt2F5OU6U7aq+Sr9+/VtHaRzz1xBZd8NxpP6G03z7OE7/lDLaPhmP435IGs3uwfkh4Iw/I5V17gm6Bgbv7PcpMvb2wcHp6P00RabvQfVHT0hLluVY+s4tuZbPqxLcok1pll+c/YI1+hIU+oG1UpKWsrquY0WuRdg4+8CsViZnDZh62TW2WWoc8wcmDI61RPSeoxYbQ+shh7Ag5Sh6Ya3tRGm4+eQn50gbZqIUqfhMmWyn44113AK8QiSVicpE0xLjsLAmpTq5aRnFy1rxaBRCmkrVZYnTMrAi3RkTI70mmUG5kRHIyYnRrVSWaSJE2xd0UgUHLJKuwPy6LMWXsJSFUBLdB53lG+VYkYqoaQWRyhJATxpO34MKdeCLizFDUPtQmJRfcKasAHaCRJsiL1Y4DS6Di6PXq4DDpHMX1K4FSIgPZrMuYV3DyAOcLtDuTpYRRRS9Qg+amTDFi8TXTkndnaVQBuYMPV2rVKM8oea1sOq0uMa0QhD1gk8D0C2fwWXtgVBEN0KqVuIN38DzZzKUfnKILGYInE5z4ujLIMAVZhmGLoj5l7SgiK6gXdZ4IcH7Mg6+9BVBooboGFVKcQVAI8PMUqewfrHpFKFBsSlQ+nlFVOVyesO2msPU57IUP6ucjVtCGJ41DEOa52Ghvh4KIRxEDXmPcjzJpRRJahc06FDV5jAbY3heMRjPJgj8RYRSddmDwDFEqH9pUeLA7pd3Sfy/rE8ynNLGjBKU5P2KGi7T13cPmJXZyJT2fT82BrQmMuqbOzq0ME8VzZPjlg6wGzuftJbbTuzfOXQ6tuYVXaCPlBqK1gO4bVtKsacaxR2aHIqUN4Eu9tgivo33o6dJCZG1JsdINvIQ3V2+YtvwFR1JLdcOztRGGRKX3HHJ7sd+vO8d1ST2nbXMMvYHErI1BCDgtL/fOgYx4AZDnGTr4INKyGnk5lTYfaO3j0pa8nK/S3xUsZB1qyVKyVtqThK8vwUp3891GAasXmm6jHJegFiWQsW3aVW5nmNYRn/iCUVaVTbd9kjLJvVnRKry/8LMJ7gRFOZwrQqZpZgzGuiZUbx2ymf+j1tVzzWsJ1bwONVasemwkVWtd4zo1hxDD/brmV9TCkHoAcMlHJCE+3Ku7TM6Dn2A3MnFV1CddRigt9azgWdVPM8zpjoDvhuSicGnml+tQtAHeB2bQiOzk6ciaGCVnHdKrC7uFXwYHS6b7f0uTzZoBbGKlPAmnMB39SI4Brymh035kWW2MJ5P0uITCi1XzOeUhtVfRls28CaPHBhM3f4mpDpjvhw1yd/XWFLVyryWGgAAAABJRU5ErkJggg==",
     east: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAS1BMVEUAAAAlHRw1KiYkHBtJODFHUTdNUkA1LSmXZ1GvhWtpTjzZmGvSkmzAfl9sWURpcUlaS0mHQz11YUbcyrJNP0BuOzfjx7fmsYresZRVhfIdAAAAAXRSTlMAQObYZgAAA+5JREFUSMfNltt24yAMRQsWCDCXGMeB///SOcJ22llN3M7baLWpa3sj6UigfHz8R6aUhqnpXzFNRsySVv+CsRXIWpJf/UtqGthgzI7zr+JVZEHRgAZmfkVO/BUz1vkg5E/RTopGkObkwhy9kaXUj+4MkXkaBZ9SIGNZXXPwwSdniWEuJeIfwIk+OQuGYMyGNK6vOKRnD86yHpg1OZuQDU8XIOJEcKILMKFMds6FYYUuyqHtwbESb6ACIqXbTYLW70ElnNRwuLu5xSDc262uq6+3O71FJdDBSXLGLYQmp/utwm73IRS/RuEQT41FmB6JAbvDSNxvSJKUUi9JVB7LorPYAlSTbEXWNlfnolgi3FLvHbIoiyidrwWSPsTW2ObZe6NetquSLoEuYwvl/uhrahGQcxBnbrE/HvxaU+ku1AHBag/g4XxbV5didCXNs3PV08d7Eg4VreD66lqb4wwsuNhSSOntAaIgBlsNroOrvklmzlOIrcWFAn+8swmCs14fa3UAZjiMc+szuNZSTJfbSqnafYg+r13en8cPrEfXzBU48boa71xaH76dFlvv3UV/depMpjsTkwv+4eN8cCnKJpnjFajc6myLwXmUPSak2JLvK2JA2legxiv31CTWFVWf++zWx26dPq6Ms68UgSQvyc0OPdTRO+D79QFJq88U+yEqHI4wfcIHX4L6Vt1dBxNEl7lDmUMjd32UYzcprhygax/vDwyt0K9BRdsmh6GbXUH1BiifvXV33TnbtizLtoXFLc6Pyj/7gK/8kaawLDtLuMS2ajva23tRlakFc2NbDpSWhE21QB5YDO9z1LkUoHyiyxYwN5bNBAwBrd+Oq4mFKzVjT356dT7JCYczc9vekCoUY/KOsqS6C5XdJge0/PN6DEyczQ6WWjPp7SCfSS/L68MDIy4UObd3NEi8m9iJSYFfkMrmIkyG4QPxskaKdOQqa2AAfQMnHaq8LhxKopWF51Mk4EE84883UOccxE3ZlVeEy1qNHvKcSWqDO98ERXwovgwMGd51uK5B8uSDI5SrhL+V1ZjVLAymdsZIxTLDRKIzTc24HXK1X0kcxcKIpJnEnVxgfoNkfSo6lsoo9pdEFedRBTwgqFQRNUvUmHKFSTClMgJHSEjAqi+hlqFpyNbCFUnUCNqI9yJLYNfUAg7XePBUaCL4sAIbSRDjMUiaYe+FIgUd5Sr7ZDZPgZR4CqNLsTfgmJEJDoEwwq8ZII+nxSMXbZ/lxNlkDh1la6D0DNAvZs8b1dNmgCHiFOOcz++g+H76rAASxEuoJL7/7bcgFvOxAhIy+lNYSXj06HDJOlfDWP5YCgBBhL0YaEh4HOAfHElNgfa4Gt8AAAAASUVORK5CYII=",
     south: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAS1BMVEUAAAAkGxpLNzUfFxY0KihtT0+Zh3ftyrDUr5qGUmr+28G6lYRbRDvPqZNgPT95WWtdUF7Ql3X6wppUPUHwt5BkYlxUd3l9gnp0oaF9I7uwAAAAAXRSTlMAQObYZgAAA81JREFUSMfFlduamzAMhNdCMnaNQeYU3v9JOxL0DGn3qv6yWZL490gjIT4+/vcKRF33eYwl9inLp0mOX/q+/9J/luTSX2sA2YUQ/vEASieWqgSmcaSR6F9YLg6mksdRRHLOJeED/w3tckogyzSCEYNSiaCzUvcXsGJlYFCrqRqDi5Lwn9+nWEoR8t19yTnWFCFcS5ZS34qGbJyglNibU59QUeQJNCLtt+Qwgqu9BQkp+wNdEUjFIeEdifyMQ4KCUM1gnCRucXnTFWHMYwRnQSLUks+i+MLlo2RnCfZ1jL9ggi5gssvHNC9BbIkWq+0VYmaiwd7lsSgBiimpFfEHRsMg0tqgzPIkGSROfaR8yTnmF9LmrIqPD1kyPESkqbgcJFQHWXJTbfMqpMtDqB01iUliOeUC1OzVGskKMNMi95IhZ4pVonMe5ULopFUR6bziRx7uSXYQ5pMokxqnJC1n6M0V2oFFb0FUA06WEiWAU5xA1oK5rQDbbDf3bROEETlVnznKg2GUW50RJiTXlqGodJskKn3NDpDWLm2dZ4TajNNg1XmoR4jfhlVlaIqntnQRii0ONDxx34eVS4rKPKOwcVhbW1ttMO2hA4LdFhcYGZUwV1pDpLkhXhmQ+K2rjGlVL7DAmtYihpW5k51Fq8td8zBNGFHpFJ2Yx9PMOq8R3raGIpHegDwsVE4yodURFnSghlj9BNRR7sqBmg8cq3H4m9BsgyDH9Soj3qB4F2mgBcWzyZpsupJ3DrrtWiCtfe9TxB0ntRaDIzYtJ2ftZta2wMutqehEdMuQi3O2vLtdzdIcwuONHIy021ANw6jMnuEpG8E99M1Hx+RE4G3fN8Xwae3EsN4/eAKoEHR/HVivXW08tmpsDu8G+VUWAunosW9A0d0y8KZvyY43KG26bdt+HNFQuw9tbr228E5u31/RFuhvqM0R6G2Hvnl46L7vwK44DbVkzWV9HfuzJPvWFzx1f4C+TlV8jMf2qMi77VEsyxFAPE+wK4TxaE+nlpA9X1w3YrehV8AHLHvqHDAL5qk9JbazHh44UCS+47uH3oF707nseQOf4sUCVUWh7t3B1ASC/MRQ3LJoBcDfZXEM3bVPWCbMNRFjTRMSik4w2KwxWsPNBOjYdVxNXHpSN9k9dm7DPTr9MXS6xQkHJwsXL2I4uyM1JLztGOX2++81YXwHJSNNUG2PwI8YrRrWrvYg8uN+aYNg350RTnqK4o3YLYUs7zum53nyz3kGurb++McWtUkeJql6KLsHMPCnNIP+Dk5EBipAq+fGxwvlEn+daX4FFzhOAuHb6AQAAAAASUVORK5CYII=",
@@ -13532,7 +13557,7 @@ qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqo=
     }
   }
 
-  // ---- Victory Fanfare, Defeat Jingle & Shop/Scratch SFX ----
+  // ---- Victory Fanfare, Defeat Jingle & Shop/Frost SFX ----
   function playToneRaw(freq, startT, dur, type, vol, slideTo, output) {
     if (!ctx || muted) return;
     const osc = ctx.createOscillator();
@@ -13593,7 +13618,7 @@ qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqo=
     }
   }
 
-  let ticketBus=null,lastScratchT=-1;
+  let ticketBus=null,lastFrostT=-1;
   function endTicketAudio(){
     if(!ticketBus)return;
     ticketBus.gain.setTargetAtTime(0,ctx.currentTime,.012);
@@ -13612,10 +13637,10 @@ qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqo=
   }
   // Reuse a random span of the brush sample. A rounded attack and overlapping
   // tails make continuous strokes softer than a train of identical clicks.
-  function playScratchSfx(amount){
+  function playFrostSfx(amount){
     const out=ticketOutput();
-    if(!out||ctx.currentTime-lastScratchT<.046)return;
-    const t=lastScratchT=ctx.currentTime;
+    if(!out||ctx.currentTime-lastFrostT<.046)return;
+    const t=lastFrostT=ctx.currentTime;
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
     src.buffer=noiseBuf;
     filter.type="bandpass";filter.Q.value=.93;
@@ -13665,7 +13690,7 @@ qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqqqqqqq qqqqqqqqqqo=
     playToneRaw(1318, t0 + 0.07, 0.22, "square", 0.09);
   }
 
-  function playJackpotSfx() {
+  function playPurchaseSfx() {
     const c = initAudio();
     if (!c || muted) return;
     if (c.state === "suspended") c.resume().catch(() => {});
@@ -16250,11 +16275,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     setBattleMode,
     playMatch,startEnding,endingClock,pauseEnding,finishEnding,
     setKingPhase,endKingDuel,
-    playVictoryFanfare,
+    playVictoryFanfare,fadeResult,
     playDefeatJingle,
-    playScratchSfx,ticketCue,endTicketAudio,
+    playFrostSfx,ticketCue,endTicketAudio,
     playCoinSfx,
-    playJackpotSfx,
+    playPurchaseSfx,
     playChuuniShout,
     isPlaying: () => playing,
     isMuted: () => muted,
@@ -16310,7 +16335,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       dlgCancel: "离开",
       dlgAcceptBattle: "⚔ 开战",
       dlgAcceptShop: "🏪 逛小摊",
-      dlgAcceptScratch: "🎟 刮刮乐",
+      dlgAcceptFrost: "❄ 冰花拓印",
       playerName: "小铁柱",
       playerMarker: "▼ 你",
       actModeDuel: "⚔ 对决",
@@ -16353,20 +16378,20 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       shopBuy: "🪙 {price} 购买",
       shopNoCoins: "冰嘎币不足！快去冰面找小朋友对战赚币吧！",
       shopBought: "买下「{name}」并已自动装备！",
-      scratchHeader: "🎟 幸运刮刮乐",
-      scratchNpcName: "刮刮乐姐姐",
-      scratchQuote: "20 币一张！三个图案一样中「限定隐藏涂装」，两个一样返 15 币。刮着玩，图个乐～",
-      scratchHint: "用鼠标或手指在银色涂层上来回刮开三个幸运区！",
-      scratchPrompt: "拿张卡，来回刮开这三格。",
-      btnScratchBuy: "🎟 买一张刮刮乐 (20🪙)",
-      btnScratchClose: "← 离开小摊",
-      scratchNoCoins: "还不够 20 币。去比一局攒点儿，回头再来，摊儿在这呢。",
-      scratchReady: "涂层备好啦，按住来回刮开三个幸运区！",
-      scratchFoilHint: "← 按住来回刮开涂层 →",
-      scratchJackpotNew: "🎉 大奖！！解锁限定隐藏涂装「{skin}」，已替你装上！",
-      scratchJackpotDup: "🎉 超级大奖！！隐藏皮肤已全收集，折现奖励 +120 冰嘎币！",
-      scratchPair: "✨ 两个一样！得到 15 冰嘎币。",
-      scratchMiss: "这张没中。别往心里去，收好剩下的币，去冰上玩会儿吧。",
+      frostHeader: "❄ 冰花拓印",
+      frostNpcName: "拓印姐姐",
+      frostQuote: "每张 20 币，图案随机。三个一样送限定涂装，两个一样返 15 币。",
+      frostHint: "按住来回擦，拓出三格花纹。",
+      frostPrompt: "拿张拓印纸，擦出冰花。",
+      btnFrostBuy: "❄ 拓印一张 (20🪙)",
+      btnFrostClose: "← 离开小摊",
+      frostNoCoins: "还不够 20 币。去比一局攒点儿，回头再来，摊儿在这呢。",
+      frostReady: "拓印纸铺好啦，把三格都擦亮吧！",
+      frostFoilHint: "← 按住来回擦出花纹 →",
+      frostSkinNew: "🎉 解锁限定涂装「{skin}」，已替你装上！",
+      frostSkinDup: "🎉 限定涂装已集齐，重复奖励 +120 冰嘎币！",
+      frostPair: "✨ 两个一样！得到 15 冰嘎币。",
+      frostMiss: "三种不同的花纹。这次没有奖励，去冰上玩会儿吧。",
       wardrobeHeader: "🌀 陀螺工坊",
       wardrobeDragHint: "拖拽旋转 360° 欣赏",
       secWTops: "🌀 携带陀螺",
@@ -16376,7 +16401,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       btnWardrobeClose: "✔ 保存并返回",
       wardrobeStats: "转速:{rpm} · 重量:{mass} · 鞭力:{whip}",
       wardrobeGoShop: "前往陀螺大叔小摊购买",
-      wardrobeGoScratch: "刮刮乐限定隐藏款",
+      wardrobeGoFrost: "冰花拓印限定隐藏款",
       popWhip: "啪！",
       popRingOut: "出界！",
       popSpinOut: "停转！",
@@ -16386,7 +16411,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       vsBossTag: "★ 最终首领战 · 巨无霸冰王 ★",
       talkPrompt: "[E] 对话",
       talkShopPrompt: "[E] 逛小摊",
-      talkScratchPrompt: "[E] 刮刮乐",
+      talkFrostPrompt: "[E] 冰花拓印",
       enemyKo: "出局",
     },
     en: {
@@ -16414,7 +16439,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       dlgCancel: "Leave",
       dlgAcceptBattle: "⚔ Battle!",
       dlgAcceptShop: "🏪 Shop",
-      dlgAcceptScratch: "🎟 Scratch!",
+      dlgAcceptFrost: "❄ Frost Prints",
       playerName: "Tiezhu",
       playerMarker: "▼ YOU",
       actModeDuel: "⚔ 1v1 Duel",
@@ -16457,20 +16482,20 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       shopBuy: "🪙 {price} Buy",
       shopNoCoins: "Not enough coins! Win a match to earn more!",
       shopBought: "Bought & equipped \"{name}\"!",
-      scratchHeader: "🎟 Lucky Scratch",
-      scratchNpcName: "Ticket Seller",
-      scratchQuote: "20 coins a card. Match three for a secret skin or two for 15 coins back. Just for fun!",
-      scratchHint: "Scratch all three silver panels to reveal the symbols.",
-      scratchPrompt: "Grab a card and scratch all three spots.",
-      btnScratchBuy: "🎟 Buy Card · 20 🪙",
-      btnScratchClose: "← Leave",
-      scratchNoCoins: "You need 20 coins. Play a match and come on back. I’ll be here!",
-      scratchReady: "Card’s ready! Rub back and forth over all three spots.",
-      scratchFoilHint: "← RUB TO SCRATCH FOIL →",
-      scratchJackpotNew: "🎉 Jackpot! You unlocked {skin}. It’s already on your top!",
-      scratchJackpotDup: "🎉 MEGA JACKPOT!! All hidden skins owned — +120 Coins!",
-      scratchPair: "✨ A pair! You get 15 coins.",
-      scratchMiss: "No match this time. Pocket those coins and go have some fun on the ice!",
+      frostHeader: "❄ Frost Prints",
+      frostNpcName: "Printmaker",
+      frostQuote: "20 coins per print. Symbols are random. Match three for a limited skin or two for 15 coins back.",
+      frostHint: "Rub the frost off all three panels.",
+      frostPrompt: "Make a print to reveal three symbols.",
+      btnFrostBuy: "❄ Make a print · 20 🪙",
+      btnFrostClose: "← Leave",
+      frostNoCoins: "You need 20 coins. Play a match and come on back. I’ll be here!",
+      frostReady: "Card’s ready! Rub back and forth over all three spots.",
+      frostFoilHint: "← RUB TO REVEAL →",
+      frostSkinNew: "🎉 You unlocked {skin}. It’s already on your top!",
+      frostSkinDup: "🎉 You own every limited skin! Duplicate bonus +120 coins.",
+      frostPair: "✨ A pair! You get 15 coins.",
+      frostMiss: "No match this time. Pocket those coins and go have some fun on the ice!",
       wardrobeHeader: "🌀 Top Workshop",
       wardrobeDragHint: "Drag to rotate 360°",
       secWTops: "🌀 Equipped Top",
@@ -16480,7 +16505,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       btnWardrobeClose: "✔ Save & Return",
       wardrobeStats: "RPM:{rpm} · Mass:{mass} · Whip:{whip}",
       wardrobeGoShop: "Buy at Top Maker's stall",
-      wardrobeGoScratch: "Scratch-off limited hidden skin",
+      wardrobeGoFrost: "Frost Prints exclusive",
       popWhip: "CRACK!",
       popRingOut: "RING OUT!",
       popSpinOut: "STOPPED!",
@@ -16490,7 +16515,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       vsBossTag: "★ FINAL BOSS · GIANT ICE KING ★",
       talkPrompt: "[E] Talk",
       talkShopPrompt: "[E] Shop",
-      talkScratchPrompt: "[E] Scratch",
+      talkFrostPrompt: "[E] Frost Prints",
       enemyKo: "OUT",
     },
     ja: {
@@ -16518,7 +16543,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       dlgCancel: "戻る",
       dlgAcceptBattle: "⚔ 対戦！",
       dlgAcceptShop: "🏪 店を見る",
-      dlgAcceptScratch: "🎟 くじを引く",
+      dlgAcceptFrost: "❄ 氷の花うつし",
       playerName: "鉄柱",
       playerMarker: "▼ あなた",
       actModeDuel: "⚔ 一騎打ち",
@@ -16561,20 +16586,20 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       shopBuy: "🪙 {price} で購入",
       shopNoCoins: "コインが足りません！氷上バトルで稼ごう！",
       shopBought: "「{name}」を購入して装備しました！",
-      scratchHeader: "🎟 スクラッチくじ",
-      scratchNpcName: "くじ屋のお姉さん",
-      scratchQuote: "1枚20コイン。3つそろえば限定塗装、2つなら15コイン戻るよ。気楽にね！",
-      scratchHint: "銀色の部分を3か所ともこすってね。",
-      scratchPrompt: "カードを受け取って、3か所とも削ってね。",
-      btnScratchBuy: "🎟 1枚買う・20🪙",
-      btnScratchClose: "← 戻る",
-      scratchNoCoins: "1枚20コインだよ。ひと勝負しておいで。ここで待ってるよ！",
-      scratchReady: "準備できたよ！ 銀色のところを3か所とも、こすって削ってね。",
-      scratchFoilHint: "← こすって削ろう →",
-      scratchJackpotNew: "🎉 大当たり！ 限定塗装「{skin}」に塗り替えたよ！",
-      scratchJackpotDup: "🎉 限定スキンを全種類持っているので、代わりに120コイン獲得！",
-      scratchPair: "✨ 2つそろった！ 15コイン獲得！",
-      scratchMiss: "今回は残念。残りのコインはしまって、氷の上でひと遊びしておいで！",
+      frostHeader: "❄ 氷の花うつし",
+      frostNpcName: "絵師のお姉さん",
+      frostQuote: "1枚20コイン。絵柄はランダム。3つそろえば限定塗装、2つなら15コイン戻るよ。気楽にね！",
+      frostHint: "銀色の部分を3か所ともこすってね。",
+      frostPrompt: "カードを受け取って、3か所とも削ってね。",
+      btnFrostBuy: "❄ 1枚買う・20🪙",
+      btnFrostClose: "← 戻る",
+      frostNoCoins: "1枚20コインだよ。ひと勝負しておいで。ここで待ってるよ！",
+      frostReady: "準備できたよ！ 銀色のところを3か所とも、こすって削ってね。",
+      frostFoilHint: "← こすって削ろう →",
+      frostSkinNew: "🎉 限定塗装「{skin}」に塗り替えたよ！",
+      frostSkinDup: "🎉 限定スキンを全種類持っているので、代わりに120コイン獲得！",
+      frostPair: "✨ 2つそろった！ 15コイン獲得！",
+      frostMiss: "今回は残念。残りのコインはしまって、氷の上でひと遊びしておいで！",
       wardrobeHeader: "🌀 コマ工房",
       wardrobeDragHint: "ドラッグで360°回転",
       secWTops: "🌀 コマを選ぶ",
@@ -16584,7 +16609,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       btnWardrobeClose: "✔ 保存して戻る",
       wardrobeStats: "回転:{rpm} · 重量:{mass} · 打力:{whip}",
       wardrobeGoShop: "コマ屋のおじさんの露店で購入",
-      wardrobeGoScratch: "スクラッチ限定シークレット",
+      wardrobeGoFrost: "氷の花うつし限定シークレット",
       popWhip: "パシッ！",
       popRingOut: "場外！",
       popSpinOut: "回転停止！",
@@ -16594,7 +16619,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       vsBossTag: "★ 最終ボス · 氷王の巨大ゴマ ★",
       talkPrompt: "[E] 話す",
       talkShopPrompt: "[E] 露店",
-      talkScratchPrompt: "[E] くじ",
+      talkFrostPrompt: "[E] 氷の花うつし",
       enemyKo: "脱落",
     },
   };
@@ -16633,7 +16658,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         royale_champ: ["大乱斗三冠王", "打通大乱斗连续三关挑战"],
         boss_slayer: ["巨陀克星", "击败第三关巨无霸冰王陀螺"],
         rich_kid: ["松花江小富翁", "累计持有 200 冰嘎币"],
-        lucky_scratch: ["刮刮乐欧皇", "刮出任意限定隐藏款皮肤"],
+        frost_collector: ["冰花收藏家", "通过冰花拓印解锁一款限定涂装"],
         collector: ["陀螺收藏家", "拥有 3 款以上陀螺或皮肤"],
       },
       contenders: {
@@ -16676,9 +16701,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
           name: "陀螺大叔", badge: "🏪 陀螺与配件铺",
           dialog: "小伙子来啦！我这儿有各种手感的东北冰嘎，还有技能配件，助你发出大招！",
         },
-        scratcher: {
-          name: "刮刮乐姐姐", badge: "🎟 幸运刮刮乐",
-          dialog: "来试试手气呀，20 币一张。三个一样送限定隐藏涂装，两个一样返 15 币。中不中看缘分，刮着玩！",
+        printmaker: {
+          name: "拓印姐姐", badge: "❄ 冰花拓印",
+          dialog: "瞧瞧这冰花！20 币一张，花纹随机。三个一样送限定涂装，两个一样返 15 币。",
         },
       },
     },
@@ -16715,7 +16740,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         royale_champ: ["Royale Triple Crown", "Clear all 3 stages of the Grand Royale"],
         boss_slayer: ["Giant Slayer", "Beat the Ice King in round 3"],
         rich_kid: ["River Tycoon", "Have 200 coins at once"],
-        lucky_scratch: ["Scratch Jackpot", "Win a secret skin on a scratch card"],
+        frost_collector: ["Frost Collector", "Unlock a limited skin at Frost Prints"],
         collector: ["Top Collector", "Own 3 or more tops or skins"],
       },
       contenders: {
@@ -16758,9 +16783,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
           name: "Top Maker", badge: "🏪 Top & Gear Stall",
           dialog: "Step right up! These are Harbin ice tops, made to spin on a frozen river. Give ’em a whirl! I’ve got skill and summon parts, too.",
         },
-        scratcher: {
-          name: "Ticket Seller", badge: "🎟 Lucky Scratch",
-          dialog: "20 coins a card! Match three for a secret skin or two for 15 coins back. All down to luck, so keep it fun!",
+        printmaker: {
+          name: "Printmaker", badge: "❄ Frost Prints",
+          dialog: "Fancy a frost print? 20 coins each. The patterns are random. Match three for a limited skin or two for 15 coins back!",
         },
       },
     },
@@ -16797,7 +16822,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         royale_champ: ["大乱闘三冠王", "大乱闘3連戦をすべて制覇する"],
         boss_slayer: ["大物食い", "第3戦で氷王の巨大ゴマを倒す"],
         rich_kid: ["松花江の大富豪", "コインを一度に200枚以上持つ"],
-        lucky_scratch: ["スクラッチ強運王", "スクラッチで限定シークレットスキンを当てる"],
+        frost_collector: ["氷の花コレクター", "氷の花うつしで限定塗装を手に入れる"],
         collector: ["コマコレクター", "コマまたはスキンを3種以上集める"],
       },
       contenders: {
@@ -16840,9 +16865,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
           name: "コマ屋のおじさん", badge: "🏪 コマ＆パーツ露店",
           dialog: "いらっしゃい！ ハルビン名物、氷の上で回すコマだよ。ひとつずつ回し心地が違うんだ。技や召喚のパーツもあるよ！",
         },
-        scratcher: {
-          name: "くじ屋のお姉さん", badge: "🎟 ラッキースクラッチ",
-          dialog: "1枚20コインだよ！ 3つそろえば限定塗装、2つなら15コイン戻ってくるの。当たるかどうかは運しだい。気楽にね！",
+        printmaker: {
+          name: "絵師のお姉さん", badge: "❄ 氷の花うつし",
+          dialog: "1枚20コインだよ！ 絵柄はランダム。3つそろえば限定塗装、2つなら15コイン戻ってくるの。どんな柄が出るかな？",
         },
       },
     },
@@ -16898,13 +16923,13 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     setText("tab-shop-ults", "shopTabUlts");
     setText("btn-shop-wardrobe", "btnShopWardrobe");
     setText("btn-shop-close", "btnShopClose");
-    setText("scratch-header-title", "scratchHeader");
-    setText("scratch-npc-name", "scratchNpcName");
-    setText("scratch-quote", "scratchQuote");
-    setText("scratch-hint", "scratchHint");
-    setText("scratch-result", "scratchPrompt");
-    setText("btn-scratch-buy", "btnScratchBuy");
-    setText("btn-scratch-close", "btnScratchClose");
+    setText("frost-header-title", "frostHeader");
+    setText("frost-npc-name", "frostNpcName");
+    setText("frost-quote", "frostQuote");
+    setText("frost-hint", "frostHint");
+    setText("frost-result", "frostPrompt");
+    setText("btn-frost-buy", "btnFrostBuy");
+    setText("btn-frost-close", "btnFrostClose");
     setText("wardrobe-header-title", "wardrobeHeader");
     setText("wardrobe-drag-hint", "wardrobeDragHint");
     setText("sec-w-tops", "secWTops");
@@ -17046,7 +17071,8 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     imgData=new ImageData(new Uint8ClampedArray(stage.buf32.buffer),AW,AH);
     fx=createFxBuffer(AW,AH);
     iceView=null;
-    iceCandidate="";
+    if(fixedView)fixedView.key="";
+    iceCandidate=fixedCandidate="";
   }
 
   // ---- Procedural Web Audio SFX ----
@@ -17196,7 +17222,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         [[0,86,5,316,360,306],[114,116,3,286,396,351],[253,215,4,382,421,307],[573,122,2,281,382,410],[720,105,1,403,477,423],[845,84,3,391,355,342],[951,183,4,350,390,448]],
         [[0,123,4,310,402,395],[145,203,0,391,505,335],[443,83,5,273,318,300],[539,147,2,314,396,356],[728,234,3,350,314,268]]
       ),
-      scratcher:voiceSet(1.08,1.04,0.23,
+      printmaker:voiceSet(1.08,1.04,0.23,
         [[0,95,1,335,404,396],[110,197,4,379,509,399],[332,96,3,320,401,385],[525,75,2,344,375,403],[617,114,0,396,466,436],[742,224,4,417,494,516]],
         [[0,113,4,376,492,448],[132,89,1,447,478,413],[239,197,0,398,504,375],[525,127,3,318,415,397],[668,191,1,399,468,501]],
         [[0,139,2,343,408,391],[148,112,1,397,490,482],[295,106,4,479,491,339],[480,82,5,336,305,317],[572,128,0,349,465,446],[712,234,4,437,521,388]],
@@ -17504,14 +17530,24 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       const voice={source,gain};echoes.add(voice);source.onended=()=>echoes.delete(voice);
       source.start(ac.currentTime);
     }
-    function playKO(isWin) {
+    let badgeBus=null;
+    function stopBadge(){
+      if(!badgeBus)return;
+      badgeBus.gain.setTargetAtTime(0,ctx.currentTime,.008);
+      badgeBus=null;
+    }
+    function playChime(notes,award=false) {
       const c = ensure(); if (!c) return;
+      if(award){
+        badgeBus=c.createGain();
+        badgeBus.connect(c.destination);
+      }
       const now = c.currentTime;
-      (isWin ? [523, 659, 784, 1046] : [440, 349, 261]).forEach((freq, i) => {
+      notes.forEach((freq, i) => {
         const o = c.createOscillator(), g = c.createGain();
         o.type = "triangle"; o.frequency.setValueAtTime(freq, now + i * 0.09);
         g.gain.setValueAtTime(0.16, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
-        o.connect(g).connect(c.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.24);
+        o.connect(g).connect(award?badgeBus:c.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.24);
       });
     }
     // Low-pass filtered noise with a short distant echo.
@@ -17581,8 +17617,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       source.start(t);
     }
     return {
-      playRail,playIceBell,rumble,hush,boom,playWhip, playClash, playCall, stopCall, playMorph, playMapCannon, playKO,
-      toggleMute() { muted = !muted; if(muted){hush();stopCall()} return muted; },
+      playRail,playIceBell,rumble,hush,boom,playWhip, playClash, playCall, stopCall, playMorph, playMapCannon,
+      playBadge:()=>playChime([523,659,784,1046],true),stopBadge,
+      playPlayerKO:()=>playChime([440,349,261]),
+      toggleMute() { muted = !muted; if(muted){hush();stopCall();stopBadge()} return muted; },
       isMuted() { return muted; },
     };
   })();
@@ -17795,7 +17833,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     sled: M.buildIceSled(),
     flag: M.buildFlagPost(),
     topStall: M.buildTopShopStall(),
-    scratchStall: M.buildScratchStall(),
+    frostStall: M.buildFrostStall(),
     tractor: M.buildTractor(),
     megaSlide: M.buildMegaIceSlide(),
     tubesL: [0, 1, 2, 3, 4, 5].map((i) => M.buildSnowTubeRider(i, -1)),
@@ -17815,10 +17853,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   const SKIN_CATALOG = [
     { id: "default", name: "原版涂装", price: 0, hidden: false, desc: "陀螺默认经典配色。" },
     { id: "glacier", name: "冰川琉璃蓝", price: 0, hidden: false, desc: "清透松花江冰蓝。" },
-    { id: "hidden_obsidian", name: "★ 暗金龙鳞·典藏", price: 0, hidden: true, desc: "刮刮乐限定隐藏款！黑曜石龙鳞配烈焰金边。" },
-    { id: "hidden_aurora", name: "★ 极光幻彩·限定", price: 0, hidden: true, desc: "刮刮乐限定隐藏款！极光青紫霓虹流光。" },
-    { id: "hidden_xmas", name: "★ 圣诞糖果·限定", price: 0, hidden: true, desc: "刮刮乐限定隐藏款！红白拐杖糖与冬青绿金。" },
-    { id: "hidden_cyber", name: "★ 赛博霓虹·隐藏", price: 0, hidden: true, desc: "刮刮乐限定隐藏款！深紫机甲配霓虹青粉。" },
+    { id: "hidden_obsidian", name: "★ 暗金龙鳞·典藏", price: 0, hidden: true, desc: "冰花拓印限定隐藏款！黑曜石龙鳞配烈焰金边。" },
+    { id: "hidden_aurora", name: "★ 极光幻彩·限定", price: 0, hidden: true, desc: "冰花拓印限定隐藏款！极光青紫霓虹流光。" },
+    { id: "hidden_xmas", name: "★ 圣诞糖果·限定", price: 0, hidden: true, desc: "冰花拓印限定隐藏款！红白拐杖糖与冬青绿金。" },
+    { id: "hidden_cyber", name: "★ 赛博霓虹·隐藏", price: 0, hidden: true, desc: "冰花拓印限定隐藏款！深紫机甲配霓虹青粉。" },
   ];
 
   const FSKILL_CATALOG = [
@@ -17840,7 +17878,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     { id: "royale_champ", icon: "🏆", name: "大乱斗三冠王", desc: "打通大乱斗连续三关挑战" },
     { id: "boss_slayer", icon: "👑", name: "巨陀克星", desc: "击败第三关巨无霸冰王陀螺" },
     { id: "rich_kid", icon: "🪙", name: "松花江小富翁", desc: "累计持有 200 冰嘎币" },
-    { id: "lucky_scratch", icon: "🎟", name: "刮刮乐欧皇", desc: "刮出任意限定隐藏款皮肤" },
+    { id: "frost_collector", icon: "❄", name: "冰花收藏家", desc: "通过冰花拓印解锁一款限定涂装" },
     { id: "collector", icon: "🌀", name: "陀螺收藏家", desc: "拥有 3 款以上陀螺或皮肤" },
   ];
 
@@ -17900,7 +17938,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   const vendorCfg={staff:true,role:"seller",coat:"#284672",coatDark:"#1a2f4e",trim:"#e6d2a4",scarf:"#d4842a",hat:"#523824",hatFur:"#8a6846",hatType:"leifeng"};
   const ticketCfg={staff:true,role:"ticket",coat:"#287263",coatDark:"#19493f",trim:"#f2e1cc",scarf:"#e4b76e",hat:"#a73648",hatType:"crew"};
   const vendorLib=M.buildKidActionLibrary(vendorCfg);
-  const scratcherLib=M.buildKidActionLibrary(ticketCfg);
+  const printmakerLib=M.buildKidActionLibrary(ticketCfg);
   const eastGuard=M.buildKidActionLibrary({role:"east",staff:true,coat:"#46624b",coatDark:"#2f433f",hatType:"crew",hat:"#40574e",scarf:"#99422e"});
   const southGuard=M.buildKidActionLibrary({role:"south",staff:true,coat:"#553d68",coatDark:"#3b365b",hatType:"crew",hat:"#80426b",scarf:"#6dbdc9"});
 
@@ -17954,10 +17992,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       topEnergy: 1.0, topSpin: 0, wobblePhase: 0, animState: "idle", animTimer: 0,
     },
     {
-      id: "scratcher", name: "刮刮乐姐姐", badge: "🎟 幸运刮刮乐", lib: scratcherLib, miniTop: null,
+      id: "printmaker", name: "拓印姐姐", badge: "❄ 冰花拓印", lib: printmakerLib, miniTop: null,
       x: 56, y: -124, yaw: -0.1, color: "#ff72b6",
-      npcType: "scratch", battleType: "scratch", opponents: [],
-      dialog: "来试试手气呀，20 币一张。三个一样送限定隐藏涂装，两个一样返 15 币。中不中看缘分，刮着玩！",
+      npcType: "frost", battleType: "frost", opponents: [],
+      dialog: "瞧瞧这冰花！20 币一张，花纹随机。三个一样送限定涂装，两个一样返 15 币。",
       topEnergy: 1.0, topSpin: 0, wobblePhase: 0, animState: "idle", animTimer: 0,
     },
   ];
@@ -17975,7 +18013,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     {vol:passage,...riverDoor,gate:true,yaw:0,scale:1},
     // 2 New Interactive NPC Stalls right behind the shopkeepers!
     { kind: "stall", vol: propVols.topStall, x: -52, y: -154, yaw: 0, glow: true },
-    { kind: "stall", vol: propVols.scratchStall, x: 56, y: -154, yaw: 0, glow: true },
+    { kind: "stall", vol: propVols.frostStall, x: 56, y: -154, yaw: 0, glow: true },
     { kind: "lantern", vol: propVols.lantern, x: -96, y: -128, yaw: 0.4, glow: true, swayX: 0, swayY: 0, swayVx: 0, swayVy: 0, bumpCd: 0 },
     { kind: "lantern", vol: propVols.lantern, x: 100, y: -128, yaw: 2.5, glow: true, swayX: 0, swayY: 0, swayVx: 0, swayVy: 0, bumpCd: 0 },
     { kind: "snowman", vol: propVols.snowman, x: -45, y: 52, yaw: -1.1, swayX: 0, swayY: 0, swayVx: 0, swayVy: 0, bumpCd: 0 },
@@ -18346,7 +18384,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     equippedSkin: "default",
     equippedFSkill: "dash",
     equippedUlt: "dragon",
-    scratchCount: 0,
+    printCount: 0,
     royaleStage: 0, // 0 = none, 1 = 初赛, 2 = 半决赛, 3 = 总决赛(巨无霸BOSS)
 
     badges: {},
@@ -18491,7 +18529,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       talkCue.setAttribute("role",key?"note":"button");
       talkCue.querySelector(".who").textContent=n.name;
       talkCue.querySelector("kbd").textContent=key;
-      const hint=n.npcType==="shop"?"talkShopPrompt":n.npcType==="scratch"?"talkScratchPrompt":"talkPrompt";
+      const hint=n.npcType==="shop"?"talkShopPrompt":n.npcType==="frost"?"talkFrostPrompt":"talkPrompt";
       talkCue.querySelector(".verb span").textContent=t(hint).replace("[E] ","");
       talkCue.classList.remove("hidden");
       cueWidth=talkCue.offsetWidth;cueHeight=talkCue.offsetHeight;
@@ -18718,7 +18756,14 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       if(raw){
         const d=JSON.parse(raw), a=d.progress;
         const count=n=>Number.isSafeInteger(n)&&n>=0;
-        if(d.version!==1 || !count(d.coins)|| !count(d.scratchCount)|| !a ||
+        // Older v1 campaigns have one top-level activity count. Accept only
+        // an unambiguous numeric counter, without resetting a partial series.
+        const legacy=d.version===1 && !("printCount" in d);
+        if(legacy){
+          const counters=Object.keys(d).filter(k=>k.endsWith("Count")&&count(d[k]));
+          if(counters.length===1)d.printCount=d[counters[0]];
+        }
+        if(d.version!==1 || !count(d.coins)|| !count(d.printCount)|| !a ||
            ![1,2,3,4].includes(a.level) || !Array.isArray(a.rivals) ||
            !a.rivals.every(id=>["violet","rock","frost"].includes(id)) ||
            !["pass","clear","park"].every(k=>typeof a[k]==="boolean") ||
@@ -18751,12 +18796,20 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         if(a.level>=2&&!learned("tune"))progress.lessons.push("tune");
         progress.rivals=Array.from(new Set(a.rivals));
         for(const [owned,equip] of inventory){state[owned]=d[owned];state[equip]=d[equip]}
+        // A limited finish proves collection in older saves. Keep an unseen
+        // notification only if it was queued under the retired badge ID.
+        if(legacy&&SKIN_CATALOG.some(s=>s.hidden&&state.ownedSkins.includes(s.id))){
+          const retired=d.badges.filter(id=>typeof id==="string"&&!BADGE_CATALOG.some(b=>b.id===id));
+          if(retired.length===1&&Array.isArray(d.pendingBadges)&&d.pendingBadges.includes(retired[0]))
+            d.pendingBadges.push("frost_collector");
+          d.badges.push("frost_collector");
+        }
         for(const badge of BADGE_CATALOG)if(d.badges.includes(badge.id))state.badges[badge.id]=true;
         if(Array.isArray(d.pendingBadges)){
           const earned=badgeCatalog().filter(hasBadge).map(b=>b.id);
           for(const id of d.pendingBadges)if(earned.includes(id))pendingBadges.add(id);
         }
-        state.coins=d.coins;state.scratchCount=d.scratchCount;
+        state.coins=d.coins;state.printCount=d.printCount;
         if(d.ticket)restoreTicket(d.ticket);
         hasSave=true;
       }
@@ -18768,10 +18821,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     syncCoinsUI();
   }
   function campaignSnapshot(){
-    const d={version:1,progress,kingVisits,invitation,guides:[...seenGuides],coins:state.coins,scratchCount:state.scratchCount,
+    const d={version:1,progress,kingVisits,invitation,guides:[...seenGuides],coins:state.coins,printCount:state.printCount,
       ticket:pendingCard()?{
-        slots:scratchCard.slots.map(sym=>sym.id),award:scratchCard.award,
-        revealed:scratchCard.revealed
+        slots:frostCard.slots.map(sym=>sym.id),award:frostCard.award,
+        revealed:frostCard.revealed
       }:null,
       lowQuality,pendingBadges:[...pendingBadges],
       badges:BADGE_CATALOG.filter(b=>state.badges[b.id]).map(b=>b.id)};
@@ -18861,10 +18914,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       }
     }
     put(passage,parkDoor.x,parkDoor.y,1,0,0,0,{gate:true});
-    // East of the south gate, walk past the scratch stand to the top shop.
+    // East of the south gate, walk past the frost stand to the top shop.
     const ticketX=166,shopX=316,counterY=447,sellerY=counterY+33;
     put(propVols.topStall,shopX,counterY,1,23);
-    put(propVols.scratchStall,ticketX,counterY,1,23);
+    put(propVols.frostStall,ticketX,counterY,1,23);
     const lotuses=props.filter(p=>p.lanternFrame!==undefined);
     // Fit each skating oval once. Trim only the side closest to a lamp
     // so the guest keeps a smooth tangent and never has to snap sideways.
@@ -18945,7 +18998,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         ][i]});
     }
     add(4,"vendor",OVERWORLD_NPCS[4].name,shopX,sellerY,{yaw:Math.PI,lib:M.buildKidActionLibrary({...vendorCfg,apron:"#946043"})});
-    add(5,"scratcher",OVERWORLD_NPCS[5].name,ticketX,sellerY,{yaw:Math.PI,lib:M.buildKidActionLibrary({...ticketCfg,apron:"#91465a"})});
+    add(5,"printmaker",OVERWORLD_NPCS[5].name,ticketX,sellerY,{yaw:Math.PI,lib:M.buildKidActionLibrary({...ticketCfg,apron:"#91465a"})});
     const marshal=M.buildKidActionLibrary({staff:true,role:"race",coat:"#227784",coatDark:"#164658",hatType:"crew",hat:"#be493e",scarf:"#e5aa3b"});
     add(3,"race",tr("环园竞速","Ice Circuit","氷上レース"),-153,370,{lib:marshal,activity:"race",badge:"19  ⚑  ·  +35 🪙",
       dialog:tr("看箭头，顺着穿过 19 道旗门。60 秒跑完一圈！直道上别忘了抽嘎加速。","Follow the arrow through all 19 gates in 60 seconds! Whip your top on the straights to pick up speed.","矢印を追って、60秒以内に19のゲートを順番にくぐろう！ 直線はムチでコマを打って加速だ！")});
@@ -19227,7 +19280,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       ["duel",0,tr("赢一场单挑","Win a duel","一騎打ちで勝つ")],
       ["morph",1,tr("用 50 SP 战技","Use a 50 SP skill","50 SPの技を使う")],
       ["ult",2,tr("用 100 SP 召唤","Summon · 100 SP","100 SPで召喚")],
-      ["ticket",5,tr("刮开免费体验卡","Scratch a free card","無料のスクラッチを削る")],
+      ["ticket",5,tr("完成首次拓印","Make your first print","初めての氷の花うつし")],
       ["buy",4,tr("买一件装备","Buy gear","装備を買う")],
       ["tune",null,tr("工坊强化陀尖","Upgrade the tip","工房で軸先を強化")],
       ["champ",3,tr("赢下大乱斗三连战","Win all 3 rounds","乱戦で3連勝")]
@@ -19249,7 +19302,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       case "race":return tr("冠军也来跑一圈？还是 60 秒，19 道旗门。别光听远处的烟花，弯道可不等人！","Taking a lap, champ? Same 19 gates, same 60 seconds. Mind the turns, even when the fireworks go off!","チャンピオンも走るかい？ いつもの19ゲート、60秒だ。花火の音に気を取られて、カーブを曲がり損ねるなよ！");
       case "tournament":return tr("给冠军让块冰！大乱斗照旧三场连着打，记分簿上，你的名字我写得最大。","Make way for the champ! Three rounds, same as always. See your name in my scorebook? I wrote it bigger than all the rest!","チャンピオンのお通りだよ！ 今日も大乱闘は三連戦。ほら、記録帳にきみの名前、いちばん大きく書いといた！");
       case "vendor":return tr("常使的嘎，拿起来就是顺手吧？不想换也成，瞅瞅我这儿的新配件。","An old favorite fits your hand just right, eh? Keep it. I’ve got some new parts you might like.","使い慣れたコマは手になじむだろ？ 無理に替えなくていいさ。新しいパーツでも見ていくかい？");
-      case "scratcher":return tr("冠军，新年好呀！还是 20 币一张。刮不中也别较劲，图个乐。","Happy New Year, champ! Still 20 coins a card. No luck today? Don’t sweat it. It’s just for fun.","明けましておめでとう、チャンピオン！ いつもどおり1枚20コイン。外れても熱くならないでね。");
+      case "printmaker":return tr("冠军，新年好呀！还是 20 币一张。看看今天能拓出啥花儿？","Happy New Year, champ! Still 20 coins a card. What patterns will you find today?","明けましておめでとう、チャンピオン！ いつもどおり1枚20コイン。外れても熱くならないでね。");
       case "violet":return tr("冰宫那场我踮着脚都瞧见了！你那只嘎真会躲，这回让我追追看？","I stood on tiptoe for the whole palace match! Your top’s good at dodging. Can I chase you this time?","背伸びして、宮殿の試合ぜんぶ見たよ！ そのコマ、逃げるのがうまいね。今度はあたしが追いかけていい？");
       case "rock":return tr("冰宫那一声鞭响，我还当是放炮！来，再让我接你一招。","That crack of your whip at the palace? I thought it was a firecracker! Come on, let’s see if I can take it.","宮殿でムチが鳴ったとき、爆竹かと思ったぜ！ もう一発、今度は俺に打ってみな！");
       case "frost":return tr("冰王收招那会儿，够你还好几鞭吧？换我，只给你半拍。","The King gave you time for a few good hits after his charge. Me? You get half a beat.","氷王の技のあとなら、何発も打ち返せたでしょ？ 私があげるのは半拍だけよ。");
@@ -19265,7 +19318,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     return 0;
   }
   function lessonText(n){
-    if((world!==river||progress.pass)&&n.id!=="vendor"&&n.id!=="scratcher")return n.dialog;
+    if((world!==river||progress.pass)&&n.id!=="vendor"&&n.id!=="printmaker")return n.dialog;
     if(n.id==="erya"&&learned("duel"))return n.dialog;
     if(n.id==="vendor"){
       if(progress.level>=2)return tr("换只嘎试试？磨好的陀尖，换哪只都管用。","Feel like trying another top? That tip you sharpened works on every one of ’em.","違うコマも回してみるかい？ 磨いた軸先は、どのコマにも使えるよ。");
@@ -19276,7 +19329,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if(n.id==="dazhuang"&&lessonGauge(n.id))return tr("这局先给你 50 SP。我这铁疙瘩慢，你不用急，等我靠近了再放战技。趁我一晃，补一鞭！","You start with 50 SP. My big old lump of iron’s slow. Wait till I’m close, use your skill, then hit me while I wobble!","今回は50 SPやるよ。俺の鉄ゴマはのろいからな。引きつけてから技を使え。ぐらついたら、もう一発だ！");
     if(n.id==="doubao"&&lessonGauge(n.id))return tr("咻——这局给你 100 SP，先别花！等我转慢了再召唤。光那一震，就能削我 340 转，疼！","Whoosh! You’ve got 100 SP. Save it! Wait till I slow down, then summon. The first hit alone costs me 340 RPM. Ouch!","シュッ！ 今回は100 SPあげる。ぼくのコマが遅くなるまで取っておいて、そこで召喚！ 最初の一撃だけで回転数が340も減るんだ。痛いよ〜！");
     if(n.id==="vendor")return tr("冰刃陀轻，55 币。可别把兜掏空喽，头回磨陀尖还得留 50 币呢！","The Gale Ice Blade’s a featherweight. 55 coins. Mind you, you’ll want 50 left for your first tip upgrade!","軽いのがいいなら疾風氷刃ゴマだ。55コインだよ。初めて軸先を磨くのに50コインかかるから、その分は残しときな。");
-    if(n.id==="scratcher"&&!learned("ticket"))return tr("这张体验卡免费！刮开三格，就送你 15 币。往后每张 20 币，刮着玩，别拿它当本钱。","First card’s on me! Scratch all three spots for 15 coins. After that it’s 20 a card. Just for fun, mind you!","最初の1枚はおまけ！ 3か所削れば15コインもらえるよ。次からは1枚20コイン。遊びはほどほどにね。");
+    if(n.id==="printmaker"&&!learned("ticket"))return tr("这张体验卡免费！擦亮三格，就送你 15 币。往后每张 20 币，图案是随机的。","First print’s on me! Rub all three panels for 15 coins. After that it’s 20 per print, with random patterns.","最初の1枚はおまけ！ 3か所こすると15コインもらえるよ。次からは1枚20コイン。遊びはほどほどにね。");
     return n.dialog;
   }
   function checkCrossing(){
@@ -19755,7 +19808,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
 
   function syncCoinsUI() {
     const txt = `🪙 ${state.coins}`;
-    for (const id of ["shop-coins", "scratch-coins", "wardrobe-coins"]) {
+    for (const id of ["shop-coins", "frost-coins", "wardrobe-coins"]) {
       const el = document.getElementById(id);
       if (el) el.textContent = txt;
     }
@@ -20087,11 +20140,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   }
   // Keep short reading units intact. Let the browser reflow everything
   // else when the viewport, language or input device changes.
-  const readingUnit=/把对手|把对方|朝对手|等对手|让对方|对手|撞出场|撞出圈|先停转|补转速|转速上限|转速|左摇杆|右摇杆|左键|右键|松开抽嘎|释放战技|抽嘎|冰嘎|召唤兽|召唤|战技|单挑|三连战|三连赛|大乱斗|冰印|冰雪大世界|松花江|工坊|陀尖|刮刮乐|体验卡|一鞭|攒 SP|相手に向かって|弾き出すか|先に止めれば|3つ|スワイプして離す|スワイプ|左ドラッグ|右ドラッグ|左スティック|右スティック|フリック|ジャンプ攻撃|ジャンプ|スタート|回転数|スクラッチ|一騎打ち|三連戦|相手のコマ|\+100 max RPM|\+8% whip power|spinning top|Ice King|Lv\. ?\d+|[+−-]?\d+(?:\.\d+)? *(?:SP|RPM|coins?\b|s\b|秒|转速|转|币|枚|颗|格|件|コイン|%)/g;
+  const readingUnit=/把对手|把对方|朝对手|等对手|让对方|对手|撞出场|撞出圈|先停转|补转速|转速上限|转速|左摇杆|右摇杆|左键|右键|松开抽嘎|释放战技|抽嘎|冰嘎|召唤兽|召唤|战技|单挑|三连战|三连赛|大乱斗|冰印|冰雪大世界|松花江|工坊|陀尖|冰花拓印|体验卡|一鞭|攒 SP|相手に向かって|弾き出すか|先に止めれば|3つ|スワイプして離す|スワイプ|左ドラッグ|右ドラッグ|左スティック|右スティック|フリック|ジャンプ攻撃|ジャンプ|スタート|回転数|氷の花うつし|一騎打ち|三連戦|相手のコマ|\+100 max RPM|\+8% whip power|spinning top|Ice King|Lv\. ?\d+|[+−-]?\d+(?:\.\d+)? *(?:SP|RPM|coins?\b|s\b|秒|转速|转|币|枚|颗|格|件|コイン|%)/g;
   // Short UI labels need their own phrase boundaries, particularly on narrow screens.
   const captionUnits=new RegExp([
     /不挑贵的|这管 SP|就能召唤|就能用|今のコマ|だよ|重さを|比べてごらん|相性だよ|技は|同じゲージを|使うから|使いどころ|を考えな|current top|feels right|costs most/,
-    /冰王 −\d+ 转|冰王|削减|侧面|金环|亮起|贴边|击飞|转速上限|较低|要趁早|被围住时用|金圈内击飞|调整落点|跟上鼓点|自身恢复|转弯|反抽|急停回拉|正面撞击|滞空|一鞭|蓄力|刮刮乐|手里这只|哪儿轻|哪儿重|比比就知道了/,
+    /冰王 −\d+ 转|冰王|削减|侧面|金环|亮起|贴边|击飞|转速上限|较低|要趁早|被围住时用|金圈内击飞|调整落点|跟上鼓点|自身恢复|转弯|反抽|急停回拉|正面撞击|滞空|一鞭|蓄力|冰花拓印|手里这只|哪儿轻|哪儿重|比比就知道了/,
     /シークレットスキン|立て直しやすい|弾かれやすい|体当たり|広範囲|連続攻撃|攻撃|落とす|中央に向けて|中央|交点|外周|連打|最速|回転数を|コインを|追加スキンを/,
     /打とう|向きを変えよう|制覇する|巨大ゴマ|一度に|\d+枚以上持つ|リズムに|合わせよう|着地点を狙う|吹き飛ぶ|相手を狙おう|横から攻めよう|ボタンの外で|軸先の強化|有利な位置へ|回転数\d+以上で|敵全体に|金の輪の中は|氷王は−\d+|装備した技で|広がり/,
     /your landing|when surrounded|scattered rivals|to reposition|neon cyan-pink|any combination|quick dashes|the rim|the crossing|Low RPM cap|heavy recoil/,
@@ -20233,6 +20286,14 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   function guidePad(){
     try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).find(p=>p&&p.connected)}catch(_){return null}
   }
+  // Input changes can repaint the same card. Only a new card should sound.
+  function presentGuideCard(){
+    paintGuide();
+    if(pendingBadges.has(guide.queue[0])){
+      if(window.SONGHUA_BGM)window.SONGHUA_BGM.fadeResult();
+      sfx.playBadge();
+    }
+  }
   function openQueuedGuide(){
     if(guide.active||!guide.queue.length)return;
     if(guide.mode!==state.mode){guide.queue=[];return}
@@ -20243,7 +20304,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     guide.previous=pad?pad.buttons.map(b=>b.pressed):[];
     if(window.SONGHUA_BGM)window.SONGHUA_BGM.setDuck(true);
     lessonBox.classList.remove("hidden");
-    paintGuide();
+    presentGuideCard();
     guideButton.focus({preventScroll:true});
     guide.redraw=true;
   }
@@ -20251,9 +20312,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if(!guide.active)return;
     if(guide.queue[0]==="ice")enteredAt=state.time;
     const id=guide.queue.shift();
-    if(!pendingBadges.delete(id))seenGuides.add(id);
+    if(pendingBadges.delete(id))sfx.stopBadge();
+    else seenGuides.add(id);
     saveGame();
-    if(guide.queue.length){paintGuide();return}
+    if(guide.queue.length){presentGuideCard();return}
     guide.active=false;
     lessonBox.classList.add("hidden");
     guideButton.blur();
@@ -20371,11 +20433,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if (dlgPortraitEl && P) { dlgPortraitEl.src = P.get(speaker); dlgPortraitEl.alt = npc.name; }
     dlgTitleEl.textContent = npc.name;
     dlgBadgeEl.textContent = progress.clear&&npc.final?tr("北境冰宫 · 再战","Ice Palace · Rematch","氷の宮殿・再戦"):npc.badge;
-    if(npc.id==="scratcher"&&pendingCard()){
-      dlgTextEl.textContent=tr("刚才那张还没刮完呢，接着刮吧，不用再买。","Still got a card to finish! Go on, keep scratching. No need to buy another.","まだ削ってないところがあるよ。買い直さなくていいから、続きをどうぞ。");
-    }else if(npc.id==="scratcher"&&!learned("ticket")){
+    if(npc.id==="printmaker"&&pendingCard()){
+      dlgTextEl.textContent=tr("刚才的冰花还没拓完，接着擦就行，不用再买。","Let’s finish that print of yours. No need to pay again.","まだ削ってないところがあるよ。買い直さなくていいから、続きをどうぞ。");
+    }else if(npc.id==="printmaker"&&!learned("ticket")){
       dlgTextEl.textContent=lessonText(npc);
-    }else if(npc.id==="scratcher"&&allPaints()){
+    }else if(npc.id==="printmaker"&&allPaints()){
       dlgTextEl.textContent=tr("都集齐啦？一张 20 币，两个一样返 15。图个乐就行！","Got every skin? It’s still 20 coins a card. Match two for 15 back. Just for fun now!","塗装は全部そろったね！ 1枚20コイン、2つそろえば15コイン戻るよ。気楽にね！");
     }else if(progress.clear&&npc.final){
       dlgTextEl.textContent=kingVisits===2?tr("大人想上冰的理由，越来越少。你们来一回，我就多一个。","The older you get, the fewer excuses you have to come out on the ice. Every time you kids show up, I get one more.","大人になると、氷の上に出る口実が減ってな。お前たちが来るたびに、ひとつ増えるんだ。"):winterGreeting(npc);
@@ -20416,7 +20478,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       dlgTextEl.textContent=tr("……三枚不同的冰印，陀尖磨到 Lv.3。凑齐了再来。我在这儿等你。","…Three different seals. A Lv. 3 tip. Come back when you’ve got both. I’ll be here.","……氷の印を3種類。軸先はLv.3だ。そろったら来い。ここで待ってる。");
       dlgAcceptBtn.textContent="🔒 "+progress.rivals.length+"/3 · Lv."+progress.level;
     }else if (npc.npcType === "shop") dlgAcceptBtn.textContent = t("dlgAcceptShop");
-    else if (npc.npcType === "scratch") dlgAcceptBtn.textContent = t("dlgAcceptScratch");
+    else if (npc.npcType === "frost") dlgAcceptBtn.textContent = t("dlgAcceptFrost");
     else dlgAcceptBtn.textContent = t("dlgAcceptBattle");
     keepPhrases(dlgTextEl);
     if(!tip.hidden)keepPhrases(tip);
@@ -20623,9 +20685,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       openShopModal();
       return;
     }
-    if (npc.npcType === "scratch") {
+    if (npc.npcType === "frost") {
       dlgEl.classList.add("hidden");
-      openScratchModal();
+      openFrostModal();
       return;
     }
     dlgEl.classList.add("hidden");
@@ -20815,46 +20877,48 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if(f.lastPush!=="hit"&&f.lastPush!=="chain")f.lastPush=stacked?"chain":"solo";
     f.driveTime=state.time;
   }
-  function whipImpulse(f,nx,ny,power,isStrong){
+  function whipImpulse(f,nx,ny,power,isStrong,recovery){
     const wm = f.whipMul || 1.0;
     noteDrive(f,nx,ny);
     // Trim existing sideways drift and, for wood, opposing momentum.
     // Aligned swipes retain their speed. No automatic steering at the rim.
     if((nx||ny)&&(f.body==="classic"||f.body==="blade")){
       const along=f.tvx*nx+f.tvy*ny;
-      const trim=(f.body==="classic" ? .68 : .24)*power;
-      const brake=f.body==="classic" ? Math.min(0,along)*.62*power : 0;
+      const trim=(f.body==="classic" ? .68 : .24)*power*recovery;
+      const brake=f.body==="classic" ? Math.min(0,along)*.62*power*recovery : 0;
       f.tvx-=(f.tvx-along*nx)*trim+brake*nx;
       f.tvy-=(f.tvy-along*ny)*trim+brake*ny;
     }
     // Check before refilling spin. A weak follow-up cancels a primed ram.
     f.chargeTime=f.body==="emperor"&&isStrong&&f.rpm>=.8*f.maxRpm ? .50 : 0;
 
-    f.rpm = Math.min(f.maxRpm, f.rpm + Math.round((125 + power * 150) * wm));
-    const impulse=(72+power*102)*wm;
+    // Scale the base impulse and spin as well as the bonus from drag length.
+    f.rpm = Math.min(f.maxRpm, f.rpm + Math.round((125 + power * 150) * wm)*recovery);
+    const impulse=(72+power*102)*wm*recovery;
     if((nx||ny)&&f.body==="aurora"&&f.tz>1&&!f.launched){
       // Redirect without stacking several boosts or extending airtime.
-      f.tvx=nx*impulse*.56;
-      f.tvy=ny*impulse*.56;
+      f.tvx=f.tvx*(1-recovery)+nx*impulse*.56;
+      f.tvy=f.tvy*(1-recovery)+ny*impulse*.56;
     }else{
       f.tvx+=nx*impulse;
       f.tvy+=ny*impulse;
     }
   }
-  function executeBattleWhip(f, dirX, dirY, power) {
+  function executeBattleWhip(f, dirX, dirY, power, recovery=1) {
     if (!f.alive) return;
     f.skillDrive=false;
     if(f.def.isPlayer)learn("whip");
     const l = Math.hypot(dirX, dirY) || 1;
     const nx = dirX / l, ny = dirY / l;
-    const isStrong = power >= 0.72;
-    whipImpulse(f,nx,ny,power,isStrong);
+    const strength=power*recovery;
+    const isStrong = strength >= 0.72;
+    whipImpulse(f,nx,ny,power,isStrong,recovery);
     // Balanced slower SP gain so summons feel earned and strategic!
-    f.specialGauge = Math.min(100, f.specialGauge + Math.round(2 + power * 4));
-    f.recoilTiltX += -ny * 0.22;
-    f.recoilTiltY += nx * 0.22;
+    f.specialGauge = Math.min(100, f.specialGauge + Math.round(2 + power * 4)*recovery);
+    f.recoilTiltX += -ny * 0.22*recovery;
+    f.recoilTiltY += nx * 0.22*recovery;
 
-    spawnWhipLash(f.tx, f.ty, nx, ny, power, false);
+    spawnWhipLash(f.tx, f.ty, nx, ny, strength, false);
     carveBattleIce(f.tx, f.ty, isStrong ? 5.0 : 3.2, packRgba(242, 250, 255, 255), 0.48);
 
     if (isStrong) {
@@ -21632,7 +21696,8 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       spawnParticles(f.tx, f.ty, 6, 14, 3, 65, 45, 2.2, 0.45);
       spawnPopup(f.tx, f.ty, 34, t("popSpinOut"), "#ff9e42", 1.2);
     }
-    sfx.playKO(!f.def.isPlayer);
+    if(f.def.isPlayer)sfx.playPlayerKO();
+    else sfx.playClash(true);
 
     const alive = b.fighters.filter((x) => x.alive);
     if (alive.length <= 1 || !b.fighters[0].alive) {
@@ -22514,69 +22579,93 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   // Reuse only the projected ice and its baked reflections. Shadows, lamps,
   // visitors, particles and animation are composited afresh on every frame.
   let iceView=null,iceCandidate="";
+  // Store texture addresses, not colours. Scuffs stay live and a shake
+  // only translates the projected rows. One bounded table for both arenas.
+  const rinkStride=2*BATTLE_HALF+1,rinkMap=new Int32Array(rinkStride*rinkStride);
+  const dimChannel=new Uint8Array(256);
+  let rinkRadius=0,rinkYaw=0,rinkPitch=0;
+  function paintRink(cam,dim){
+    const {buf32,zBuf}=stage,r=BATTLE_DISK_R,sq=r*r,inv=1/cam.squash;
+    const rebuild=r!==rinkRadius||cam.yaw!==rinkYaw||cam.squash!==rinkPitch;
+    const shade=dim<.99;
+    if(shade)for(let i=0;i<256;i++)dimChannel[i]=Math.round(i*dim);
+    const top=packRgba(Math.round(118*dim),Math.round(168*dim),Math.round(204*dim),255);
+    const mid=packRgba(Math.round(62*dim),Math.round(108*dim),Math.round(146*dim),255);
+    const bot=packRgba(Math.round(36*dim),Math.round(66*dim),Math.round(98*dim),255);
+    const rows=Math.ceil(r*cam.squash);
+    for(let y=-rows;y<=rows;y++){
+      const cy=y*inv,py=cam.originY+y,rem=sq-cy*cy;
+      if(rem<0)continue;
+      const span=Math.ceil(Math.sqrt(rem)),row=(y+r)*rinkStride+r;
+      if(rebuild){
+        for(let x=-span;x<=span;x++){
+          const gx=Math.round(x*cam.cy+cy*cam.sy+BATTLE_HALF);
+          const gy=Math.round(-x*cam.sy+cy*cam.cy+BATTLE_HALF);
+          rinkMap[row+x]=x*x+cy*cy>sq?-1:gy*BATTLE_GROUND_SIZE+gx;
+        }
+      }
+      if(py<0||py>=AH)continue;
+      const depth=cy*cam.cosE-2,side=py+12<AH&&y>0,edge=(r-4)*(r-4);
+      const right=Math.min(span,AW-1-cam.originX);
+      for(let x=Math.max(-span,-cam.originX),i=py*AW+cam.originX+x;x<=right;x++,i++){
+        const pos=rinkMap[row+x];
+        if(pos<0)continue;
+        const c=battleLiveGround[pos];
+        if(!c)continue;
+        buf32[i]=shade?0xff000000|dimChannel[c&255]|dimChannel[c>>>8&255]<<8|dimChannel[c>>>16&255]<<16:c;
+        zBuf[i]=depth;
+        if(side&&x*x+cy*cy>edge){
+          for(let k=1;k<=12;k++)buf32[i+k*AW]=k<=2?top:k<=9?mid:bot;
+        }
+      }
+    }
+    rinkRadius=r;rinkYaw=cam.yaw;rinkPitch=cam.squash;
+  }
+
   function drawSkyAndDisc(cam, isBattle) {
     const { buf32, zBuf } = stage;
-    const dim = isBattle ? (1 - state.battle.cinematicDim * 0.55) : 1.0;
-    // Transparent stage sky in both Overworld & Battle so .stage-wrap gradient is 100% seamless on Portrait, Foldable, iPad & Desktop!
     stage.clear(0);
-    let key="";
-    if(!isBattle){
-      const nearDJ=world!==river&&Math.abs(cam.fx-438)<LENS_R+112&&Math.abs(cam.fy-70)<LENS_R+96;
-      const beat=nearDJ?Math.floor(state.time*136/60)&3:0;
-      key=[world===river,cam.fx,cam.fy,cam.cy,cam.sy,cam.squash,cam.lift,cam.originX,cam.originY,beat].join();
-      if(iceView&&iceView.key===key){
-        buf32.set(iceView.colors);zBuf.set(iceView.depth);return;
-      }
+    if(isBattle){paintRink(cam,1-state.battle.cinematicDim*.55);return}
+    const bank=world===river;
+    const nearDJ=!bank&&Math.abs(cam.fx-438)<LENS_R+112&&Math.abs(cam.fy-70)<LENS_R+96;
+    const beat=nearDJ?Math.floor(state.time*136/60)&3:0;
+    const key=[bank,cam.fx,cam.fy,cam.cy,cam.sy,cam.squash,cam.lift,cam.originX,cam.originY,beat].join();
+    if(iceView&&iceView.key===key){
+      buf32.set(iceView.colors);zBuf.set(iceView.depth);return;
     }
-    const invSq = 1 / cam.squash;
-    const slabTop = packRgba(Math.round(118 * dim), Math.round(168 * dim), Math.round(204 * dim), 255);
-    const slabMid = packRgba(Math.round(62 * dim), Math.round(108 * dim), Math.round(146 * dim), 255);
-    const slabBot = packRgba(Math.round(36 * dim), Math.round(66 * dim), Math.round(98 * dim), 255);
-    const maxR = isBattle ? BATTLE_DISK_R : LENS_R;
-    const maxR2 = maxR * maxR;
-
-    for (let py = 0; py < AH; py++) {
-      const cy = (py - cam.originY) * invSq;
-      const row = py * AW;
-      if(cy*cy>maxR2)continue;
-      const width=Math.ceil(Math.sqrt(maxR2-cy*cy));
-      const end=Math.min(AW-1,cam.originX+width);
-      for (let px = Math.max(0,cam.originX-width); px <= end; px++) {
-        const cx = px - cam.originX;
-        const r2 = cx * cx + cy * cy;
-        if (r2 > maxR2) continue;
-        const wx = cam.fx + cx * cam.cy + cy * cam.sy;
-        const wy = cam.fy - cx * cam.sy + cy * cam.cy;
-        let col;
-        if (isBattle) {
-          const gx = Math.round(wx + BATTLE_HALF), gy = Math.round(wy + BATTLE_HALF);
-          if (gx < 0 || gx >= BATTLE_GROUND_SIZE || gy < 0 || gy >= BATTLE_GROUND_SIZE) continue;
-          col = battleLiveGround[gy * BATTLE_GROUND_SIZE + gx];
-          if (!col) continue;
-        } else {
-          col = sampleOverworldGround(wx, wy);
-          if (r2 > (maxR - 2.2) * (maxR - 2.2)) {
-            col = packRgba(168, 214, 240, 255);
+    const invSq=1/cam.squash,baseTag=bank?0x4800000:0x2800000;
+    const slabTop=packRgba(118,168,204),slabMid=packRgba(62,108,146),slabBot=packRgba(36,66,98);
+    const maxR2=LENS_R*LENS_R,edge=(LENS_R-4)**2,rim=(LENS_R-2.2)**2;
+    const white=packRgba(168,214,240);
+    const {fx,fy,cy:cos,sy:sin,originX,originY}=cam;
+    for(let py=0;py<AH;py++){
+      const cy=(py-originY)*invSq,yy=cy*cy;
+      if(yy>maxR2)continue;
+      const width=Math.ceil(Math.sqrt(maxR2-yy));
+      const end=Math.min(AW-1,originX+width);
+      const depth=cy*cam.cosE-2,side=py+9<AH&&cy>0,row=py*AW;
+      for(let px=Math.max(0,originX-width);px<=end;px++){
+        const cx=px-originX,r2=cx*cx+yy;
+        if(r2>maxR2)continue;
+        let col=white;
+        if(r2<=rim){
+          const wx=fx+cx*cos+cy*sin,wy=fy-cx*sin+cy*cos;
+          const x=Math.floor(wx),y=Math.floor(wy);
+          if(bank&&x>100&&x<190&&y>-22&&y<66)col=iceColor(wx,wy);
+          else{
+            const index=((y&511)<<9)|(x&511);
+            let tag=baseTag+(y<<12)+x;
+            if(nearDJ&&x>328&&x<548&&y>-24&&y<164)tag+=(beat+1)<<27;
+            col=iceTags[index]===tag?iceTexels[index]:sampleOverworldGround(wx,wy);
           }
         }
-        if (dim < 0.99) {
-          buf32[row + px] = packRgba(Math.round((col & 255) * dim), Math.round(((col >>> 8) & 255) * dim), Math.round(((col >>> 16) & 255) * dim), 255);
-        } else {
-          buf32[row + px] = col;
-        }
-        zBuf[row + px] = cy * cam.cosE - 2.0;
-        const slabH = isBattle ? 12 : 9;
-        if (py + slabH < AH && cy > 0 && r2 > (maxR - 4) * (maxR - 4)) {
-          for (let b = 1; b <= slabH; b++) {
-            const bi = (py + b) * AW + px;
-            if (zBuf[bi] < -1e8) {
-              buf32[bi] = b <= 2 ? slabTop : (b <= slabH - 3 ? slabMid : slabBot);
-            }
-          }
+        buf32[row+px]=col;zBuf[row+px]=depth;
+        if(side&&r2>edge){
+          for(let k=1;k<=9;k++)buf32[row+k*AW+px]=k<=2?slabTop:k<=6?slabMid:slabBot;
         }
       }
     }
-    if(!isBattle&&world!==river)iceReflections(cam);
+    if(!bank)iceReflections(cam);
     if(key&&key===iceCandidate){
       if(!iceView)iceView={colors:new Uint32Array(buf32.length),depth:new Float32Array(zBuf.length)};
       iceView.colors.set(buf32);iceView.depth.set(zBuf);iceView.key=key;
@@ -23140,14 +23229,17 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   function castRadiance(cam,fx){
     const {ground,age,primary,id,surge,ready,beat}=fx.wave;
     const {idBuf,zBuf,buf32}=stage,bins=radiance;
-    bins.fill(0);
     if(!fx.rays.length&&!surge&&!ready)return;
+    bins.fill(0,0,rayCols*((AH+1)>>1)*3);
+    let rayTop=AH,rayBottom=0;
     for(const {a,b,base,tip,color,gain,bend,seed} of fx.rays){
       const p=project(...a,cam),q=project(...b,cam);
       const dx=q.sx-p.sx,dy=q.sy-p.sy,len=Math.sqrt(dx*dx+dy*dy)+.001;
       const nx=dx/len,ny=dy/len,m=Math.max(base,tip)+Math.abs(bend);
       const l=Math.max(0,Math.floor(Math.min(p.sx,q.sx)-m)),r=Math.min(AW,Math.ceil(Math.max(p.sx,q.sx)+m));
       const top=Math.max(0,Math.floor(Math.min(p.sy,q.sy)-m)),bot=Math.min(AH,Math.ceil(Math.max(p.sy,q.sy)+m));
+      rayTop=Math.min(rayTop,top&~1);
+      rayBottom=Math.max(rayBottom,(bot+1)&~1);
       const [cr,cg,cb]=flameColors[color];
       // Resolve the soft, low-frequency scatter on a coarser grid only.
       // Shafts still test scene depth. Solid masks and cores stay pixel precise.
@@ -23169,12 +23261,19 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     const [red,green,blue]=flameColors[primary];
     const c=project(ground[0],ground[1],0,cam);
     const reach=phase(age,0,.48)*255;
-    for(let y=0,i=0;y<AH;y++){
+    // The strike can illuminate the whole arena. Before it, only the
+    // projected rays, the 166-unit charge and its halo can contribute.
+    const halo=ready?Math.ceil(Math.max(166*cam.squash,Math.sqrt(50200/2.14)))+1:0;
+    const top=surge?0:Math.max(0,ready?Math.min(rayTop,Math.floor(c.sy-halo)):rayTop);
+    const bottom=surge?AH:Math.min(AH,ready?Math.max(rayBottom,Math.ceil(c.sy+halo)):rayBottom);
+    for(let y=top,i=top*AW;y<bottom;y++){
       const dy=y-c.sy,flat=dy/cam.squash;
       const edgeY=Math.min(1,y/27,(AH-1-y)/27);
       for(let x=0;x<AW;x++,i++){
         const rgb=buf32[i],j=3*((y>>1)*rayCols+(x>>1)),dx=x-c.sx;
         const solid=idBuf[i]>>7;
+        if((!surge&&!ready || (solid||zBuf[i]<=-1e6)&&dx*dx+dy*dy*2.14>=50200)
+          &&!(bins[j]||bins[j+1]||bins[j+2]))continue;
         // Ice takes a moving caustic front. Shapes mirror each attack's
         // footprint; these coordinates turn with the rink, not the display.
         let bounce=0;
@@ -23201,14 +23300,19 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       }
     }
   }
+  let trailStart=0,trailEnd=0;
   function castTrails(cam,fx){
     const {buf32,zBuf}=stage;
-    energy.fill(0);
+    // Clear the previous extent, even after a change of orientation.
+    energy.fill(0,trailStart,trailEnd);
+    let first=AH,last=-1;
     function section(x,y,z,r,c,a){
       if(r<.12)return;
       const w=r*1.92+1,inv=1/(w*w),edge=r*r;
       const x0=Math.max(0,Math.floor(x-w)),x1=Math.min(AW-1,Math.ceil(x+w));
       const y0=Math.max(0,Math.floor(y-w)),y1=Math.min(AH-1,Math.ceil(y+w));
+      if(x0>x1||y0>y1)return;
+      first=Math.min(first,y0);last=Math.max(last,y1);
       for(let v=y0;v<=y1;v++){
         const dy=(v-y)*(v-y);
         for(let u=x0,i=v*AW+u;u<=x1;u++,i++){
@@ -23239,7 +23343,8 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       }
     }
     if(!lowQuality)castRadiance(cam,fx);
-    for(let i=0;i<energy.length;i++){
+    trailStart=last<first?0:first*AW;trailEnd=(last+1)*AW;
+    for(let i=trailStart;i<trailEnd;i++){
       const h=energy[i];if(h<.036)continue;
       const rgb=buf32[i],col=flameColors[tints[i]],shine=Math.max(0,h-1)*335;
       const alpha=Math.min(1,h*1.34),keep=1-alpha*.9,bright=.76+Math.min(.39,h*.46);
@@ -23415,7 +23520,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     let n=0;
     while(n<draws.length&&draws[n].scenery&&!(draws[n].coverage<1))n++;
     if(!n)return 0;
-    const key=[world===river,ctx.originX,ctx.originY,ctx.squash,ctx.lift,ctx.light.lx,ctx.light.ly,
+    const key=[world===river,ctx.clipR,ctx.originX,ctx.originY,ctx.squash,ctx.lift,ctx.light.lx,ctx.light.ly,
       ctx.light.ambient,n,draws[0].bx,draws[0].by,draws[0].sliceSpread].join();
     const {idBuf,emiBuf,zBuf,buf32}=stage;
     const same=(old,i)=>{
@@ -23434,9 +23539,16 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
     for(let i=0;i<n;i++)paint(draws[i]);
     if(key===fixedCandidate){
+      // Round up populated pixels in pages, keeping the buffers across
+      // view changes. A sparse fence needn't allocate a full-screen copy.
       const size=idBuf.length;
-      if(!fixedView)fixedView={index:new Uint32Array(size),ids:new Uint16Array(size),glow:new Uint8Array(size),
-        depth:new Float32Array(size),colors:new Uint32Array(size)};
+      let used=0;
+      for(let i=0;i<size;i++)if(idBuf[i])used++;
+      if(!fixedView||fixedView.index.length<used){
+        const cap=Math.max(1,Math.ceil(used/8192))*8192;
+        fixedView={index:new Uint32Array(cap),ids:new Uint16Array(cap),glow:new Uint8Array(cap),
+          depth:new Float32Array(cap),colors:new Uint32Array(cap)};
+      }
       const {index,ids,glow,depth,colors}=fixedView;
       let count=0;
       for(let i=0;i<size;i++)if(idBuf[i]){
@@ -23448,6 +23560,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     fixedCandidate=key;
     return n;
   }
+  let fringeStart=0,fringeEnd=0;
   function drawSceneParts(target,draws,drawCtx){
     const projectCtx=world===river?drawCtx:{...drawCtx,axisClip:true};
     const fringe=[];
@@ -23485,16 +23598,23 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
     if(!fringe.length)return false;
     behindRim.set(stage.buf32);rimAlpha.fill(1);
+    // Bound the blend to rows touched by fading models and their outlines.
+    const prevTop=stage.dirtyY0,prevBottom=stage.dirtyY1;
+    stage.dirtyY0=AH;stage.dirtyY1=-1;
     for(const d of fringe){
       const a=d.coverage;
       rimAlpha[d.partId]=a*a*(3-2*a);
       paint(d);
     }
+    fringeStart=Math.max(AW+1,(stage.dirtyY0-1)*AW);
+    fringeEnd=Math.min(stage.buf32.length-AW-1,(stage.dirtyY1+2)*AW);
+    stage.dirtyY0=Math.min(prevTop,stage.dirtyY0);
+    stage.dirtyY1=Math.max(prevBottom,stage.dirtyY1);
     return true;
   }
   function softenRim(){
     const ids=stage.idBuf,colors=stage.buf32;
-    for(let i=AW+1;i<ids.length-AW-1;i++){
+    for(let i=fringeStart;i<fringeEnd;i++){
       let id=ids[i];
       if(!id){
         if(colors[i]!==0xff342014)continue;
@@ -23863,6 +23983,8 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         }
         drawGroundShadow(pr.x, pr.y, pr.shRx, pr.shRy, cam, 0);
         pushVol(draws, pr.vol, pr.x, pr.y, 0, rotAxis("z", pr.yaw), pid++, cam);
+        // The intact rail prefix has constant geometry until a panel breaks.
+        if(!b.brokenRails.size)draws[draws.length-1].scenery=true;
       }
       if (b.boostOrb) {
         const ob = project(b.boostOrb.x, b.boostOrb.y, 7 + Math.sin(b.boostOrb.pulse) * 2.5, cam);
@@ -24112,14 +24234,18 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         // The same distance and flick test drives the preview and release.
         const d=b.whipDrag;
         const gesture=d.active?measureWhip(d,player):d.released;
-        const age=d.active?0:performance.now()-d.releaseTime;
-        if(gesture&&!gesture.tap&&age<165&&!castLocked(b,player)&&!(showingLanding(player)&&!d.active&&gesture.jump)){
-          const power=gesture.power,blocked=gesture.jump&&player.rpm<480,full=power===1&&!blocked;
-          const col=blocked?"#ff866e":gesture.jump?"#6df7ff":full?"#ffdc4c":"#6affbb";
+        const now=performance.now(),age=d.active?0:now-d.releaseTime;
+        const recovery=whipRecovery(b,now),cooling=recovery<1;
+        const aiming=d.active&&gesture&&!gesture.tap;
+        const jump=gesture&&gesture.jump;
+        const blocked=jump&&player.rpm<480&&(aiming||age<165);
+        if(!castLocked(b,player)&&(aiming||blocked||cooling)){
+          const power=gesture?gesture.power:0,full=aiming&&power===1&&!cooling&&!jump;
+          const col=blocked?"#ff866e":cooling?"#75caff":jump?"#6df7ff":full?"#ffdc4c":"#6affbb";
           const unit=Math.min(frameWidth/canvas.width,frameHeight/(BASE_H*SCALE))*(Number(canvas.style.getPropertyValue("--view-scale"))||1);
           const k=clamp(1/unit,.95,2);
-          const dx=d.curX-d.startX,dy=d.curY-d.startY,len=Math.hypot(dx,dy);
-          if(d.active&&len){
+          if(aiming){
+            const dx=d.curX-d.startX,dy=d.curY-d.startY,len=Math.hypot(dx,dy);
             const nx=dx/len,ny=dy/len;
             ctx.strokeStyle="#10254299";ctx.lineWidth=3.5*k;ctx.setLineDash([7*k,5*k]);
             ctx.beginPath();ctx.moveTo(pt.x+nx*36*z,pt.y+ny*36*z);
@@ -24127,13 +24253,20 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
             ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=1.7*k;ctx.stroke();
             ctx.setLineDash([]);
           }
-          ctx.globalAlpha=.84*clamp((165-age)/120,0,1);
+          ctx.globalAlpha=(aiming||b.pendingWhip) ? .9 : .74;
           const rx=29*k,ry=12*k,cy=pt.y+Math.max(30*cam.sp*z+3*k,15*k);
           const arc=(fraction,width,color)=>{
             ctx.beginPath();ctx.ellipse(pt.x,cy,rx,ry,0,2.69,2.69-2.24*fraction,true);
             ctx.strokeStyle=color;ctx.lineWidth=width*k;ctx.stroke();
           };
-          ctx.lineCap="round";arc(1,5,"#091934");arc(power,2.6,full?"#ffdc4c":col);
+          // Reuse the power arc for recovery. A white pip confirms a buffered input.
+          ctx.lineCap="round";arc(1,5,"#091934");
+          const fill=cooling&&!blocked?recovery*(aiming&&!jump?power:1):power;
+          arc(fill,2.6,col);
+          if(b.pendingWhip){
+            ctx.fillStyle="#f4ffff";ctx.beginPath();
+            ctx.arc(pt.x+rx*Math.cos(.45),cy+ry*Math.sin(.45),2.2*k,0,Math.PI*2);ctx.fill();
+          }
           if(full)arc(.16,1.5,"#fffad6");
         }
         ctx.restore();
@@ -24233,23 +24366,31 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     // arena scale affects direction projection only, never finger travel.
     const full = d.touchFull || clamp(65 * d.unit, 60, 96);
     // Use physical event times even if a long render delayed both callbacks.
-    const elapsed=releasedAt>d.startedEvent?releasedAt-d.startedEvent:performance.now()-d.startTs;
+    const elapsed=releasedAt>=d.startedEvent?releasedAt-d.startedEvent:performance.now()-d.startTs;
     const speed=dist/Math.max(.04,elapsed/1000);
+    // A mouse can travel a long way even on a deliberate, held drag.
+    // Only a quick, nearly vertical flick should request a jump.
+    const flick=d.mouse?elapsed<=200&&Math.abs(dx)<-dy*.20:Math.abs(dx)<-dy*.40;
     return {
       tap: dist <= d.tapRadius,
       power: clamp(dist / full, .38, 1),
-      jump: dy < -full * .7 && Math.abs(dx) < -dy * .40 &&
+      jump: dy < -full * .7 && flick &&
             speed > full * 4 && p.tz <= 1
     };
   }
 
-  // One pending direction only. Repeated inputs replace it, preventing a delayed
-  // burst of unwanted strikes. Resolve a tap relative to the moving top at impact.
+  // Drag strength recharges over the top's interval. Taps, pad buttons and
+  // jumps still buffer one action, resolving a tap against the moving top.
   const whipMeter = document.getElementById("whip-meter");
+  function whipRecovery(b,now){
+    if(now>=b.whipReadyAt)return 1;
+    return clamp(1-(b.whipReadyAt-now)/(b.whipInterval||220),0,1);
+  }
   function updateWhipMeter(b) {
     const locked = castLocked(b,b.fighters[0]);
-    const fraction = locked ? 0 : clamp(1 - (b.whipReadyAt-performance.now()) / (b.whipInterval || 220), 0, 1);
+    const fraction = locked ? 0 : whipRecovery(b,performance.now());
     whipMeter.style.transform = "scaleX(" + fraction + ")";
+    whipMeter.classList.toggle("recovering",fraction<1);
     whipMeter.classList.toggle("queued", !!b.pendingWhip);
   }
   function submitWhip(input) {
@@ -24257,25 +24398,24 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if (state.mode !== "battle" || state.paused || guide.active) return;
     const p=b.fighters[0];
     if(!p||!p.alive||castLocked(b,p))return;
-    // A ready strike already belongs to the prior cooldown, even between frames.
+    if(input.drag&&!input.jump){
+      // Commit the current direction on release, including during hit-stop.
+      // An unplayed tap must not spend this drag's force on the old target.
+      // Event time preserves the spacing of drags delivered in the same frame.
+      const now=performance.now();
+      const at=input.at>0&&input.at<=now&&now-input.at<500?input.at:now;
+      const recovery=whipRecovery(b,at);
+      b.pendingWhip=null;
+      b.whipInterval=p.interval;
+      b.whipReadyAt=Math.max(b.whipReadyAt,at+p.interval);
+      executeBattleWhip(p,input.dx,input.dy,input.power,recovery);
+      updateWhipMeter(b);
+      return;
+    }
     if(b.pendingWhip && performance.now()>=b.whipReadyAt)flushWhip(b);
     if(input.jump && (p.tz>1||p.rpm<480)){
       if(p.rpm<480)warnLowSpin(p);
       return;
-    }
-    // A second aligned drag just before recovery can land the waiting
-    // whip now. Repay the lead on the next cooldown. Never stack a second
-    // delayed shove, or commit an old direction while braking at the rim.
-    const prior=b.pendingWhip;
-    if(prior&&prior.drag&&input.drag&&!prior.jump&&!input.jump&&
-       Math.hypot(p.tx,p.ty)<BATTLE_DANGER_R&&
-       prior.dx*input.dx+prior.dy*input.dy>.5*Math.hypot(prior.dx,prior.dy)*Math.hypot(input.dx,input.dy)){
-      const now=performance.now(),lead=b.whipReadyAt-now;
-      if(lead<=Math.min(75,p.interval*.4)){
-        b.whipReadyAt=now;
-        flushWhip(b);
-        b.whipReadyAt+=Math.max(0,lead);
-      }
     }
     b.pendingWhip = input;
     flushWhip(b);
@@ -24515,7 +24655,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         state.battle.whipDrag = { pointerId: e.pointerId, active: true, startX: sx, startY: sy, curX: sx, curY: sy,
           startTs: performance.now(), startedEvent:e.timeStamp, unit: canvas.getBoundingClientRect().width / AW,
           touchFull:e.pointerType==="touch"?clamp(Math.min(innerWidth,innerHeight)*.2,64,88):0,
-          tapRadius: e.pointerType === "mouse" ? 4 : 8 };
+          mouse:e.pointerType==="mouse",tapRadius: e.pointerType === "mouse" ? 4 : 8 };
       }
     }
   }
@@ -24525,12 +24665,12 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     // With multiple mouse buttons held the browser reports the intermediate
     // press/release as pointermove. Give the left drag priority over orbit.
     if(e.pointerType==="mouse"&&e.button===0&&state.mode==="battle"&&!guide.active){
-      if(e.buttons&1)pressPlayfield(e);
-      else if(state.battle.whipDrag.active){
+      if((e.buttons&1)&&!state.battle.whipDrag.active&&orbitDrag){pressPlayfield(e);return}
+      if(!(e.buttons&1)&&state.battle.whipDrag.active){
         releaseWhip(e);
         if((e.buttons&2)&&!state.paused)beginOrbit(e);
+        return;
       }
-      return;
     }
     if (orbitDrag && orbitDrag.id === e.pointerId && state.mode === orbitDrag.mode && !state.paused) {
       if(e.pointerType==="mouse"&&!(e.buttons&2)){orbitDrag=null;return}
@@ -24572,7 +24712,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         submitWhip({ target: endPoint, power: perfect ? 0.92 : 0.5, perfect });
       } else {
         submitWhip({ dx: endPoint.wx-startPoint.wx, dy: endPoint.wy-startPoint.wy,
-          power: gesture.power, jump: gesture.jump, drag:true });
+          power: gesture.power, jump: gesture.jump, drag:true, at:e.timeStamp });
       }
     }
   }
@@ -24641,7 +24781,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   // has hidden the stick. Keep native single taps and press-to-act controls.
   let secondTap=null;
   const tapButtons="#corner-tools button,.dlg-actions button,.act-item,.pause-footer button,"+
-    "#guide-confirm,#event-card button,#btn-wardrobe-close,#btn-shop-close,#btn-scratch-close";
+    "#guide-confirm,#event-card button,#btn-wardrobe-close,#btn-shop-close,#btn-frost-close";
   document.addEventListener("touchstart",e=>{
     if(e.touches.length<2||secondTap)return;
     const button=e.target.closest(tapButtons);
@@ -24714,11 +24854,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
     Object.assign(progress,fresh.progress);
     for(const [owned,equip] of inventory){state[owned]=fresh[owned];state[equip]=fresh[equip]}
-    state.coins=fresh.coins;state.scratchCount=0;state.badges={};
+    state.coins=fresh.coins;state.printCount=0;state.badges={};
     seenGuides.clear();pendingBadges.clear();
     kingVisits=0;invitation=fresh.invitation;
-    scratchCard.active=false;scratchCard.settled=false;scratchCard.foilCanvas=null;
-    btnScratchBuy.disabled=false;btnScratchBuy.textContent=t("btnScratchBuy");
+    frostCard.active=false;frostCard.settled=false;frostCard.foilCanvas=null;
+    btnFrostBuy.disabled=false;btnFrostBuy.textContent=t("btnFrostBuy");
     restarting=false;confirmRestart=false;
     el("restart").classList.add("hidden");
     syncCoinsUI();enterOverworld();
@@ -24880,7 +25020,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     state[equip]=item.id;
     saveGame();renderShopGrid(shopPick);
     el("shop-npc-quote").textContent=buy?tr("成交！已经给你装上了。","Sold! Got it fitted for you, too.","毎度あり！ もう付けといたよ。"):t("shopEquipped");
-    if(window.SONGHUA_BGM)window.SONGHUA_BGM[buy?"playJackpotSfx":"playCoinSfx"]();
+    if(window.SONGHUA_BGM)window.SONGHUA_BGM[buy?"playPurchaseSfx":"playCoinSfx"]();
   };
   function openShopModal(){
     state.mode="shop";el("shop-npc-img").src=P.get("vendor","normal");
@@ -24897,29 +25037,29 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   el("btn-shop-close").onclick=closeShopModal;
   el("btn-shop-wardrobe").onclick=()=>{closeShopModal();openWardrobeModal()};
 
-  // ---- NPC Stall 2: Ticket Seller Modal (3-Zone Slot-Machine Interactive Foil Canvas!) ----
-  const scratchOverlayEl = document.getElementById("scratch-overlay");
-  const scratchCanvas = document.getElementById("scratch-canvas");
-  const sctx = scratchCanvas ? scratchCanvas.getContext("2d") : null;
-  const scratchResultEl = document.getElementById("scratch-result");
-  const scratchQuoteEl = document.getElementById("scratch-quote");
-  const scratchNpcImgEl = document.getElementById("scratch-npc-img");
-  const SCRATCH_ICONS = [
+  // ---- NPC Stall 2: Frost Prints (three-panel rubbing canvas) ----
+  const frostOverlayEl = document.getElementById("frost-overlay");
+  const frostCanvas = document.getElementById("frost-canvas");
+  const sctx = frostCanvas ? frostCanvas.getContext("2d") : null;
+  const frostResultEl = document.getElementById("frost-result");
+  const frostQuoteEl = document.getElementById("frost-quote");
+  const frostNpcImgEl = document.getElementById("frost-npc-img");
+  const FROST_ICONS = [
     { id: "dragon", emoji: "🐉", name: "龙纹", col: "#ffd844" },
     { id: "ice", emoji: "❄️", name: "冰晶", col: "#68eeff" },
     { id: "star", emoji: "⭐", name: "金星", col: "#ffbe3b" },
     { id: "lantern", emoji: "🏮", name: "灯笼", col: "#ff5566" },
     { id: "gem", emoji: "💎", name: "隐藏钻", col: "#e078ff" },
   ];
-  const scratchCard = { active: false, settled: false, slots: [], revealed: [false, false, false], foilCanvas: null, dragging: false };
+  const frostCard = { active: false, settled: false, slots: [], revealed: [false, false, false], foilCanvas: null, dragging: false };
 
   function getSlotRect(idx) {
     return { x: 18 + idx * 134, y: 24, w: 116, h: 122 };
   }
 
-  function renderScratchCanvas() {
-    if (!sctx || !scratchCanvas) return;
-    const W = scratchCanvas.width, H = scratchCanvas.height;
+  function renderFrostCanvas() {
+    if (!sctx || !frostCanvas) return;
+    const W = frostCanvas.width, H = frostCanvas.height;
     sctx.clearRect(0, 0, W, H);
     // Festive Ticket Base
     sctx.fillStyle = "#1b2852";
@@ -24928,24 +25068,24 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     sctx.lineWidth = 4;
     sctx.strokeRect(4, 4, W - 8, H - 8);
 
-    if (!scratchCard.active) {
+    if (!frostCard.active) {
       sctx.fillStyle = "#ffe97a";
       sctx.font = `900 17px "Courier New", "Noto Sans SC", monospace`;
       sctx.textAlign = "center"; sctx.textBaseline = "middle";
-      sctx.fillText(t("scratchHeader"), W / 2, H / 2 - 14);
+      sctx.fillText(t("frostHeader"), W / 2, H / 2 - 14);
       sctx.fillStyle = "#9beeff";
       sctx.font = `800 12px "Courier New", "Noto Sans SC", monospace`;
-      sctx.fillText(t("scratchFoilHint"), W / 2, H / 2 + 16);
+      sctx.fillText(t("frostFoilHint"), W / 2, H / 2 + 16);
       return;
     }
 
-    // Draw the 3 Slot Machine Zones underneath the scratch foil
+    // Draw the three random motifs under the frost
     for (let i = 0; i < 3; i++) {
       const r = getSlotRect(i);
-      const sym = scratchCard.slots[i];
-      sctx.fillStyle = scratchCard.revealed[i] ? "#273b78" : "#162144";
+      const sym = frostCard.slots[i];
+      sctx.fillStyle = frostCard.revealed[i] ? "#273b78" : "#162144";
       sctx.fillRect(r.x, r.y, r.w, r.h);
-      sctx.strokeStyle = scratchCard.revealed[i] ? "#ffe45c" : "#5674b0";
+      sctx.strokeStyle = frostCard.revealed[i] ? "#ffe45c" : "#5674b0";
       sctx.lineWidth = 3;
       sctx.strokeRect(r.x, r.y, r.w, r.h);
       sctx.textAlign = "center"; sctx.textBaseline = "middle";
@@ -24956,64 +25096,64 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       sctx.fillText(t("icon_"+sym.id), r.x + r.w / 2, r.y + r.h - 22);
     }
 
-    // Composite metallic scratch-off foil layer on top!
-    if (scratchCard.foilCanvas) sctx.drawImage(scratchCard.foilCanvas, 0, 0);
+    // Composite the frost layer.
+    if (frostCard.foilCanvas) sctx.drawImage(frostCard.foilCanvas, 0, 0);
   }
 
-  function startNewScratchTicket() {
+  function startFrostPrint() {
     if(pendingCard())return;
     const free=!learned("ticket");
     if (!free&&state.coins < 20) {
-      if (scratchResultEl) scratchResultEl.textContent = t("scratchNoCoins");
+      if (frostResultEl) frostResultEl.textContent = t("frostNoCoins");
       return;
     }
-    if(!free){addCoins(-20);state.scratchCount++}
+    if(!free){addCoins(-20);state.printCount++}
     if (window.SONGHUA_BGM) window.SONGHUA_BGM.ticketCue("open");
 
-    // Realistic Scratch-Off Slot-Machine Odds (6% Hidden Skin Jackpot, 26% 2-of-a-kind +15 coins, 68% Miss!)
+    // Random print rewards while skins remain: 6% skin, 26% pair (+15 coins), otherwise no reward. Every 14th paid print guarantees a skin.
     const lockedHidden = SKIN_CATALOG.filter((s) => s.hidden && !state.ownedSkins.includes(s.id));
     const roll = Math.random();
     let slots = [];
-    if(free)slots=[SCRATCH_ICONS[0],SCRATCH_ICONS[1],SCRATCH_ICONS[0]];
-    else if (lockedHidden.length > 0 && (roll < 0.06 || state.scratchCount % 14 === 0)) {
-      const sym = SCRATCH_ICONS[Math.floor(Math.random() * SCRATCH_ICONS.length)];
+    if(free)slots=[FROST_ICONS[0],FROST_ICONS[1],FROST_ICONS[0]];
+    else if (lockedHidden.length > 0 && (roll < 0.06 || state.printCount % 14 === 0)) {
+      const sym = FROST_ICONS[Math.floor(Math.random() * FROST_ICONS.length)];
       slots = [sym, sym, sym];
     } else if (roll < 0.32) {
-      const symA = SCRATCH_ICONS[Math.floor(Math.random() * SCRATCH_ICONS.length)];
-      let symB = SCRATCH_ICONS[Math.floor(Math.random() * SCRATCH_ICONS.length)];
-      while (symB.id === symA.id) symB = SCRATCH_ICONS[Math.floor(Math.random() * SCRATCH_ICONS.length)];
+      const symA = FROST_ICONS[Math.floor(Math.random() * FROST_ICONS.length)];
+      let symB = FROST_ICONS[Math.floor(Math.random() * FROST_ICONS.length)];
+      while (symB.id === symA.id) symB = FROST_ICONS[Math.floor(Math.random() * FROST_ICONS.length)];
       slots = [symA, symA, symB].sort(() => Math.random() - 0.5);
     } else {
-      const shuf = [...SCRATCH_ICONS].sort(() => Math.random() - 0.5);
+      const shuf = [...FROST_ICONS].sort(() => Math.random() - 0.5);
       slots = [shuf[0], shuf[1], shuf[2]];
     }
 
-    const jackpot=slots.every(sym=>sym===slots[0]);
-    const award=jackpot?lockedHidden[Math.floor(Math.random()*lockedHidden.length)].id:null;
+    const tripleMatch=slots.every(sym=>sym===slots[0]);
+    const award=tripleMatch?lockedHidden[Math.floor(Math.random()*lockedHidden.length)].id:null;
     prepareTicket(slots,award,[false,false,false]);
-    // The price, pity counter and the exact pending prize travel together.
+    // The price, print count and the exact pending prize travel together.
     saveGame();
   }
 
   function restoreTicket(ticket){
     if(!Array.isArray(ticket.slots)||ticket.slots.length!==3)return;
-    const slots=ticket.slots.map(id=>SCRATCH_ICONS.find(sym=>sym.id===id));
+    const slots=ticket.slots.map(id=>FROST_ICONS.find(sym=>sym.id===id));
     if(slots.some(sym=>!sym))return;
-    const jackpot=slots.every(sym=>sym===slots[0]);
-    if(jackpot&&!SKIN_CATALOG.some(s=>s.hidden&&s.id===ticket.award))return;
+    const tripleMatch=slots.every(sym=>sym===slots[0]);
+    if(tripleMatch&&!SKIN_CATALOG.some(s=>s.hidden&&s.id===ticket.award))return;
     const mask=Array.isArray(ticket.revealed)&&ticket.revealed.length===3?
       ticket.revealed.map(flag=>flag===true):[false,false,false];
     if(mask.every(Boolean))mask.fill(false);
-    prepareTicket(slots,jackpot?ticket.award:null,mask);
+    prepareTicket(slots,tripleMatch?ticket.award:null,mask);
   }
 
   function prepareTicket(slots,award,revealed){
-    btnScratchBuy.disabled=true;
-    scratchCard.award=award;
-    scratchCard.dragging=false;
+    btnFrostBuy.disabled=true;
+    frostCard.award=award;
+    frostCard.dragging=false;
     // Build metallic glitter silver/gold foil offscreen canvas
     const fc = document.createElement("canvas");
-    fc.width = scratchCanvas.width; fc.height = scratchCanvas.height;
+    fc.width = frostCanvas.width; fc.height = frostCanvas.height;
     const fctx = fc.getContext("2d",{willReadFrequently:true});
     for (let i = 0; i < 3; i++) {
       if(revealed[i])continue;
@@ -25035,24 +25175,24 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       fctx.fillText(`★ ${i + 1} ★`, r.x + r.w / 2, r.y + r.h / 2);
     }
 
-    scratchCanvas.classList.add("scratching");
-    scratchCard.active = true;
-    scratchCard.settled = false;
-    scratchCard.slots = slots;
-    scratchCard.revealed = revealed;
-    scratchCard.cleared = [0,0,0];
-    scratchCard.foilCanvas = fc;
-    if (scratchResultEl) scratchResultEl.textContent = t("scratchReady");
-    if(state.mode==="scratch")refreshTicketOffer();
-    renderScratchCanvas();
+    frostCanvas.classList.add("rubbing");
+    frostCard.active = true;
+    frostCard.settled = false;
+    frostCard.slots = slots;
+    frostCard.revealed = revealed;
+    frostCard.cleared = [0,0,0];
+    frostCard.foilCanvas = fc;
+    if (frostResultEl) frostResultEl.textContent = t("frostReady");
+    if(state.mode==="frost")refreshTicketOffer();
+    renderFrostCanvas();
   }
 
-  function scratchAt(clientX, clientY) {
-    if (!scratchCard.active || scratchCard.settled || !scratchCard.foilCanvas) return;
-    const rect = scratchCanvas.getBoundingClientRect();
-    const x = (clientX - rect.left) * (scratchCanvas.width / rect.width);
-    const y = (clientY - rect.top) * (scratchCanvas.height / rect.height);
-    const fctx = scratchCard.foilCanvas.getContext("2d");
+  function rubAt(clientX, clientY) {
+    if (!frostCard.active || frostCard.settled || !frostCard.foilCanvas) return;
+    const rect = frostCanvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (frostCanvas.width / rect.width);
+    const y = (clientY - rect.top) * (frostCanvas.height / rect.height);
+    const fctx = frostCard.foilCanvas.getContext("2d");
     fctx.save();
     fctx.globalCompositeOperation = "destination-out";
     fctx.beginPath();
@@ -25061,10 +25201,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     fctx.restore();
 
 
-    // Check scratched percentage for each of the 3 slot zones
+    // Measure the exposed area of each of the three panels
     let allRev = true,stroke=0,changed=false;
     for (let i = 0; i < 3; i++) {
-      if (scratchCard.revealed[i]) continue;
+      if (frostCard.revealed[i]) continue;
       const r = getSlotRect(i);
       if(x+22<r.x||x-22>r.x+r.w||y+22<r.y||y-22>r.y+r.h){
         allRev=false;continue;
@@ -25076,45 +25216,45 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         if (imgData[p] < 32) cleared++;
       }
       const fraction=cleared/Math.max(1,total);
-      if(cleared>scratchCard.cleared[i])stroke=fraction;
-      scratchCard.cleared[i]=cleared;
+      if(cleared>frostCard.cleared[i])stroke=fraction;
+      frostCard.cleared[i]=cleared;
       if (fraction > 0.55) {
-        scratchCard.revealed[i] = true;changed=true;
-        if(window.SONGHUA_BGM)window.SONGHUA_BGM.ticketCue(scratchCard.revealed.filter(Boolean).length);
+        frostCard.revealed[i] = true;changed=true;
+        if(window.SONGHUA_BGM)window.SONGHUA_BGM.ticketCue(frostCard.revealed.filter(Boolean).length);
         fctx.clearRect(r.x, r.y, r.w, r.h);
       } else {
         allRev = false;
       }
     }
     if(changed&&!allRev)saveGame();
-    if(stroke>0&&!allRev&&window.SONGHUA_BGM)window.SONGHUA_BGM.playScratchSfx(stroke/.55);
-    renderScratchCanvas();
+    if(stroke>0&&!allRev&&window.SONGHUA_BGM)window.SONGHUA_BGM.playFrostSfx(stroke/.55);
+    renderFrostCanvas();
 
-    if (allRev && !scratchCard.settled) {
-      scratchCanvas.classList.remove("scratching");
-      scratchCard.settled = true;btnScratchBuy.disabled=false;btnScratchBuy.textContent=t("btnScratchBuy");
-      const [a, b, c] = scratchCard.slots;
+    if (allRev && !frostCard.settled) {
+      frostCanvas.classList.remove("rubbing");
+      frostCard.settled = true;btnFrostBuy.disabled=false;btnFrostBuy.textContent=t("btnFrostBuy");
+      const [a, b, c] = frostCard.slots;
       if (a.id === b.id && b.id === c.id) {
-        const won=SKIN_CATALOG.find(s=>s.id===scratchCard.award&&s.hidden);
+        const won=SKIN_CATALOG.find(s=>s.id===frostCard.award&&s.hidden);
         if(won&&!state.ownedSkins.includes(won.id)){
           state.ownedSkins.push(won.id);
           state.equippedSkin = won.id;
-          awardBadge("lucky_scratch");
+          awardBadge("frost_collector");
           checkBadges();
-          if (scratchResultEl) scratchResultEl.textContent = t("scratchJackpotNew", { skin: won.name });
+          if (frostResultEl) frostResultEl.textContent = t("frostSkinNew", { skin: won.name });
         } else {
           addCoins(120);
-          if (scratchResultEl) scratchResultEl.textContent = t("scratchJackpotDup");
+          if (frostResultEl) frostResultEl.textContent = t("frostSkinDup");
         }
         if (window.SONGHUA_BGM) window.SONGHUA_BGM.ticketCue("prize");
       } else if (a.id === b.id || b.id === c.id || a.id === c.id) {
         const bonus = 15;
         addCoins(bonus);
-        if (scratchResultEl) scratchResultEl.textContent = t("scratchPair");
+        if (frostResultEl) frostResultEl.textContent = t("frostPair");
         if (window.SONGHUA_BGM) window.SONGHUA_BGM.ticketCue("pair");
       } else {
         if(window.SONGHUA_BGM)window.SONGHUA_BGM.ticketCue("miss");
-        if (scratchResultEl) scratchResultEl.textContent = t("scratchMiss");
+        if (frostResultEl) frostResultEl.textContent = t("frostMiss");
       }
       // Record the tutorial after granting the prize, never between clearing
       // a ticket and crediting it. A repeated pointerup cannot pay again.
@@ -25124,64 +25264,64 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
   }
 
-  if (scratchCanvas) {
-    scratchCanvas.addEventListener("pointerdown", (e) => {
-      if (!scratchCard.active || scratchCard.settled) return;
-      scratchCard.dragging = true;
-      scratchCanvas.setPointerCapture(e.pointerId);
-      scratchAt(e.clientX, e.clientY);
+  if (frostCanvas) {
+    frostCanvas.addEventListener("pointerdown", (e) => {
+      if (!frostCard.active || frostCard.settled) return;
+      frostCard.dragging = true;
+      frostCanvas.setPointerCapture(e.pointerId);
+      rubAt(e.clientX, e.clientY);
     });
-    scratchCanvas.addEventListener("pointermove", (e) => {
-      if (scratchCard.dragging) scratchAt(e.clientX, e.clientY);
+    frostCanvas.addEventListener("pointermove", (e) => {
+      if (frostCard.dragging) rubAt(e.clientX, e.clientY);
     });
-    scratchCanvas.addEventListener("pointerup", () => { scratchCard.dragging = false; });
-    scratchCanvas.addEventListener("pointercancel", () => { scratchCard.dragging = false; });
+    frostCanvas.addEventListener("pointerup", () => { frostCard.dragging = false; });
+    frostCanvas.addEventListener("pointercancel", () => { frostCard.dragging = false; });
   }
-  const btnScratchBuy = document.getElementById("btn-scratch-buy");
-  if (btnScratchBuy) btnScratchBuy.addEventListener("click", startNewScratchTicket);
-  const btnScratchClose = document.getElementById("btn-scratch-close");
-  if (btnScratchClose) btnScratchClose.addEventListener("click", () => {
+  const btnFrostBuy = document.getElementById("btn-frost-buy");
+  if (btnFrostBuy) btnFrostBuy.addEventListener("click", startFrostPrint);
+  const btnFrostClose = document.getElementById("btn-frost-close");
+  if (btnFrostClose) btnFrostClose.addEventListener("click", () => {
     if(window.SONGHUA_BGM)window.SONGHUA_BGM.endTicketAudio();
-    if (scratchOverlayEl) scratchOverlayEl.classList.add("hidden");
+    if (frostOverlayEl) frostOverlayEl.classList.add("hidden");
     state.activeNpc = null;
     state.mode = "overworld";
     syncTouchControlsVisibility();
   });
 
-  function pendingCard(){return scratchCard.active&&!scratchCard.settled}
+  function pendingCard(){return frostCard.active&&!frostCard.settled}
   function allPaints(){return SKIN_CATALOG.every(s=>!s.hidden||state.ownedSkins.includes(s.id))}
   function refreshTicketOffer(){
     const demo=!learned("ticket");
-    btnScratchBuy.textContent=demo?tr("免费体验","Free card","無料で試す"):t("btnScratchBuy");
+    btnFrostBuy.textContent=demo?tr("免费体验","Free card","無料で試す"):t("btnFrostBuy");
     if(demo){
-      const quote=tr("免费体验卡：刮开三格，直接领 15 币。","Free card! Scratch all three spots for 15 coins.",
+      const quote=tr("免费体验卡：擦亮三格，直接领 15 币。","First print free! Rub all three panels for 15 coins.",
         ["初回は無料！","3か所削ると","15コインもらえるよ。"]);
       if(Array.isArray(quote)){
-        scratchQuoteEl.textContent="";
+        frostQuoteEl.textContent="";
         for(const phrase of quote){
           const span=document.createElement("span");
           span.style.display="inline-block";span.textContent=phrase;
-          scratchQuoteEl.appendChild(span);
+          frostQuoteEl.appendChild(span);
         }
-      }else scratchQuoteEl.textContent=quote;
+      }else frostQuoteEl.textContent=quote;
     }
-    else scratchQuoteEl.textContent=allPaints()?
-      tr("涂装集齐啦！20 币一张，两个一样返 15 币。","All skins collected! 20 coins a card. Match two for 15 back.","塗装はコンプリート！ 1枚20コイン、2つそろえば15コイン戻るよ。"):t("scratchQuote");
+    else frostQuoteEl.textContent=allPaints()?
+      tr("涂装集齐啦！20 币一张，两个一样返 15 币。","All skins collected! 20 coins a card. Match two for 15 back.","塗装はコンプリート！ 1枚20コイン、2つそろえば15コイン戻るよ。"):t("frostQuote");
     if(pendingCard()){
-      btnScratchBuy.textContent=tr("刮卡中","In progress","削ってるよ");
-      scratchQuoteEl.textContent=tr("这张还没刮完，接着刮吧。","You’ve already got a card. Finish scratching it here.","さっきのカードの続きを削ってね。");
+      btnFrostBuy.textContent=tr("拓印中","In progress","削ってるよ");
+      frostQuoteEl.textContent=tr("这张还没拓完，接着擦吧。","Pick up where you left off on your print.","さっきのカードの続きを削ってね。");
     }
-    if(!scratchQuoteEl.childElementCount)keepPhrases(scratchQuoteEl);
+    if(!frostQuoteEl.childElementCount)keepPhrases(frostQuoteEl);
   }
-  function openScratchModal() {
-    state.mode = "scratch";
+  function openFrostModal() {
+    state.mode = "frost";
     refreshTicketOffer();
-    if(pendingCard())scratchResultEl.textContent=t("scratchReady");
-    else if(!scratchCard.active)scratchResultEl.textContent=t("scratchPrompt");
-    if (scratchNpcImgEl && P) scratchNpcImgEl.src = P.get("scratcher", "normal");
-    if (scratchOverlayEl) scratchOverlayEl.classList.remove("hidden");
+    if(pendingCard())frostResultEl.textContent=t("frostReady");
+    else if(!frostCard.active)frostResultEl.textContent=t("frostPrompt");
+    if (frostNpcImgEl && P) frostNpcImgEl.src = P.get("printmaker", "normal");
+    if (frostOverlayEl) frostOverlayEl.classList.remove("hidden");
     syncCoinsUI();
-    renderScratchCanvas();
+    renderFrostCanvas();
     syncTouchControlsVisibility();
   }
 
@@ -25306,7 +25446,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     el("gear-title").textContent=item.name;
     const button=el("equip"),source=el("gear-source");
     source.classList.toggle("hidden",own);
-    source.textContent=own?"":item.hidden?tr("刮刮乐","Scratch card","スクラッチ"):tr("商店","Shop","お店");
+    source.textContent=own?"":item.hidden?tr("冰花拓印","Frost Prints","氷の花うつし"):tr("商店","Shop","お店");
     button.classList.toggle("hidden",!own);
     button.disabled=selected||!own;
     button.textContent=selected?tr("已装备","Equipped","装備中"):tr("装备","Equip","装備");
@@ -25596,7 +25736,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   }
   document.addEventListener("visibilitychange", () => {
     if(window.SONGHUA_BGM)window.SONGHUA_BGM.pauseEnding(document.hidden);
-    if(document.hidden)pauseOnLeave();
+    if(document.hidden){lastTs=null;nextPaint=0;pauseOnLeave()}
   });
   window.addEventListener("pagehide", pauseOnLeave);
 
@@ -26041,19 +26181,72 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   }
   // Throttle only the expensive world paint. Input, timers, simulation,
   // menus and the audio clock still run on every animation frame.
-  let nextPaint=0,paintMode="";
-  function paintWorld(ts){
-    const mode=state.paused?"paused":state.mode;
-    if(lowQuality){
-      const interval=1000/(mode==="paused"?10:30);
-      if(mode===paintMode&&ts+1<nextPaint)return;
-      nextPaint=!nextPaint||mode!==paintMode||ts-nextPaint>=interval?ts+interval:nextPaint+interval;
+  let nextPaint=0,paintMode="",paintRate=0,stillSince=null;
+  let lastYaw,lastPitch,lastSpread,lastWidth,lastHeight,lastStage;
+  // One slow model load shouldn't lower the frame rate. Measure actual
+  // drawing work over a second and leave headroom before switching back.
+  let sampleStart=0,paintCost=0,samples=0,limited=false;
+  function mobileBudget(ts,reset){
+    if(reset||ts-sampleStart>=1000){
+      if(reset)limited=false;
+      else if(samples>=8)limited=paintCost/samples>(limited?11:16.5);
+      sampleStart=ts;paintCost=samples=0;
     }
-    paintMode=mode;
+    return limited?30:60;
+  }
+  function paintWorld(ts){
+    const mode=state.paused?"paused":state.mode,mobile=coarseView.matches;
+    const changed=mode!==paintMode||lastYaw!==state.cameraYaw||lastPitch!==state.cameraPitch||
+      lastSpread!==state.sliceSpread||lastWidth!==frameWidth||lastHeight!==frameHeight||lastStage!==stage;
+    if(state.paused&&!changed&&nextPaint)return;
+    const o=state.ow;
+    if(!mobile||mode!=="overworld"||changed||eventRun||touchStick.active||orbitDrag||
+       o.z||o.nextBoostMs>ts||Math.abs(o.vx)+Math.abs(o.vy)>1||state.shake||sliceReturn)
+      stillSince=null;
+    else if(stillSince===null)stillSince=ts;
+
+    // Both mobile presets spend spare drawing time on smoother motion.
+    // Desktop keeps its existing Low cap and uncapped High setting.
+    let rate=mobile?60:lowQuality?30:0;
+    if(mobile&&!sliceReturn&&!orbitDrag){
+      if(stillSince!==null&&ts-stillSince>=1500)rate=lowQuality?15:30;
+      else if(mode==="title")rate=lowQuality?20:30;
+      // The summon atlas advances at 30 poses/s. Restore the active
+      // budget before the first strike and the return of player control.
+      else if(mode==="transition"||(mode==="battle"&&castFrozen(state.battle)&&
+          state.battle.activeUlt.timer<CAST_STRIKE-.25))rate=30;
+      else if(["dialogue","wardrobe","shop","frost","battle_result","activity_result"].includes(mode))
+        rate=lowQuality?8:12;
+    }
+    const measure=rate===60&&!state.paused;
+    if(measure)rate=mobileBudget(ts,mode!==paintMode||!nextPaint||lastStage!==stage);
+    else if(samples||limited)mobileBudget(ts,true);
+    // Keep the deadline on the display clock. Wake on the first frame of
+    // renewed input, a layout change or a settings change.
+    const reset=mode!==paintMode||rate!==paintRate||lastStage!==stage||!nextPaint;
+    if(rate&&!reset&&!state.paused&&ts+1<nextPaint)return;
+    const interval=rate?1000/rate:0;
+    nextPaint=state.paused?Infinity:!rate?0:
+      (reset||ts-nextPaint>=interval?ts:nextPaint)+interval;
+    paintMode=mode;paintRate=rate;
+    lastYaw=state.cameraYaw;lastPitch=state.cameraPitch;lastSpread=state.sliceSpread;
+    lastWidth=frameWidth;lastHeight=frameHeight;lastStage=stage;
+    const start=measure?performance.now():0;
     render();
+    if(measure){paintCost+=Math.min(34,performance.now()-start);samples++}
+  }
+  let previewStep=0;
+  function paintPreview(dt){
+    if(state.mode!=="wardrobe"&&state.mode!=="shop"){previewStep=0;return}
+    previewStep+=dt;
+    if(coarseView.matches&&!wDragging&&!shopDrag&&previewStep<1/30-.001)return;
+    renderWardrobe3DPreview(previewStep);
+    renderShopTopPreview(previewStep);
+    previewStep=0;
   }
   function frame(ts) {
     requestAnimationFrame(frame);
+    if(document.hidden){lastTs=null;nextPaint=0;return}
     if (lastTs === null) lastTs = ts;
     // Wait for a real return to free skating. Never interrupt a rematch,
     // tournament, ticket, travel transition or the fireworks.
@@ -26100,8 +26293,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     if (canvas.dataset.mode !== view) canvas.dataset.mode = view;
     fitMobileView(view);
     paintWorld(ts);
-    renderWardrobe3DPreview(dt);
-    renderShopTopPreview(dt);
+    paintPreview(dt);
     hudAccum += dt;
     if (hudAccum >= 0.08) { hudAccum = 0; if (state.mode === "battle") updateBattleHUD(); }
   }
