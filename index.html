@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="version" content="2.0.18">
+  <meta name="version" content="2.1.1">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c162c">
@@ -271,6 +271,12 @@
     .ram-meter::after { content:""; position:absolute; inset:0 auto 0 80%; width:2px; background:#fff7d8; box-shadow:0 0 0 1px #573221 }
     .ram-meter.ram-ready::after { background:#ffdf52; box-shadow:0 0 6px 2px #ffc62d }
     .ram-meter.ram-ready .px-meter-fill { box-shadow:inset 0 2px #ffde68 }
+    .player-status,.action-menu { transition:transform .2s ease-out,opacity .15s ease-out }
+    #battle-hud.casting .action-menu { transform:translateY(calc(100% + 24px)); opacity:0 }
+    #battle-hud.casting .act-item { pointer-events:none }
+    @media (prefers-reduced-motion:reduce) {
+      .player-status,.action-menu { transition:none }
+    }
     .player-status,.action-menu { position:absolute; bottom:var(--gap); left:var(--gap); width:300px }
     .p-card-inner { position:relative; padding:9px 12px 12px 106px }
     .p-portrait { position:absolute; width:106px; height:106px; bottom:0; left:0 }
@@ -304,7 +310,8 @@
     .p-stat-val { width:40px; white-space:nowrap }
     .p-stat-row { line-height:1.5 }
     #dlg-text,#res-quote,#region-info,.ctrl-card { text-wrap:pretty; word-break:normal; overflow-wrap:break-word }
-    #res-meta,.res-banner,.parch-badge-tag,.modal-head>span:first-child,
+    #res-meta span { white-space:nowrap }
+    .res-banner,.parch-badge-tag,.modal-head>span:first-child,
     #frost-result,#frost-hint,#frost-quote,#shop-npc-quote,#dlg-tip { text-wrap:balance }
     :lang(ja):is(#dlg-text,#res-quote,#frost-result,#frost-quote,#shop-npc-quote,#dlg-tip) { line-break:strict; text-wrap:balance }
     #hud-enemies .e-row span:last-child { white-space:nowrap }
@@ -321,7 +328,8 @@
       .e-card { padding:6px }
       .e-row { margin-left:34px; font-size:12px }
       .e-av { width:40px; height:40px; bottom:19px; left:-1px }
-      .player-status { width:min(calc(100% - 2 * var(--gap)),clamp(192px,62cqw,260px)); bottom:calc(var(--gap) + 59px) }
+      .player-status { width:min(calc(100% - 2 * var(--gap)),clamp(192px,62cqw,260px)); --skill-space:59px; bottom:calc(var(--gap) + var(--skill-space)) }
+      #battle-hud.casting .player-status { transform:translateY(var(--skill-space)) }
       .p-card-inner { padding:10px 12px 9px }
       .p-portrait { width:74px; height:74px; top:-66px }
       .p-name-row { position:absolute; top:-25px; left:73px; font-size:13px; padding:2px 8px; background:#13294a; border-radius:6px }
@@ -447,6 +455,7 @@
       #wardrobe-drag-hint { display:none }
     }
     @container (max-width:365px) {
+      #res-meta { font-size:13px }
       .corner-tools { gap:4px }
       .icon-btn,.mode-chip { font-size:11px; padding:4px 6px }
       #slice-slider { width:40px }
@@ -463,8 +472,20 @@
       .modal-head,.pause-header { padding:6px 10px; font-size:14px }
       .pause-footer { padding:6px 10px 9px }
       .modal-body { padding:6px 8px }
-      #frost-canvas { width:90cqh }
       .mode-chip,.icon-btn { min-height:36px }
+    }
+    @container (min-width:500px) and (max-height:540px) {
+      #frost-overlay .modal-panel { max-width:780px }
+      #frost-overlay .modal-head { padding:5px 12px; font-size:15px }
+      #frost-overlay .modal-body { display:grid; grid-template-columns:40fr 60fr; padding:8px; gap:9px }
+      #frost-overlay .shop-npc-bar { display:block; padding:9px; margin:0; align-self:center }
+      #frost-npc-img { float:left; width:62px; height:62px; margin:0 8px 2px -4px }
+      #frost-quote { font-size:13px; line-height:1.4; text-wrap:wrap }
+      #frost-hint { display:none }
+      .frost-stage { padding:6px; gap:5px; justify-content:center }
+      #frost-canvas { width:clamp(200px, 240cqh - 450px, 420px) }
+      #frost-overlay .pause-footer { padding:6px 10px 9px }
+      #frost-overlay .pause-footer button { flex:1; min-height:40px; padding:4px; font-size:14px }
     }
     @container (max-height:350px) and (max-width:479px) {
       #rpg-dialogue .parch-frame { padding:6px 9px 10px }
@@ -1003,7 +1024,8 @@
       .e-card { padding:6px }
       .e-row { margin-left:34px; font-size:12px }
       .e-av { width:40px; height:40px; bottom:19px; left:-1px }
-      .player-status { width:min(calc(100% - 2 * var(--gap)),clamp(192px,62vw,260px)); bottom:calc(var(--gap) + 59px) }
+      .player-status { width:min(calc(100% - 2 * var(--gap)),clamp(192px,62vw,260px)); --skill-space:59px; bottom:calc(var(--gap) + var(--skill-space)) }
+      #battle-hud.casting .player-status { transform:translateY(var(--skill-space)) }
       .p-card-inner { padding:10px 12px 9px }
       .p-portrait { width:74px; height:74px; top:-66px }
       .p-name-row { position:absolute; top:-25px; left:73px; font-size:13px; padding:2px 8px; background:#13294a; border-radius:6px }
@@ -1073,6 +1095,7 @@
       #wardrobe-drag-hint { display:none }
     }
 @media (max-width:365px) {
+      #res-meta { font-size:13px }
       .corner-tools { gap:4px }
       .icon-btn,.mode-chip { font-size:11px; padding:4px 6px }
       #slice-slider { width:40px }
@@ -1089,8 +1112,20 @@
       .modal-head,.pause-header { padding:6px 10px; font-size:14px }
       .pause-footer { padding:6px 10px 9px }
       .modal-body { padding:6px 8px }
-      #frost-canvas { width:90vh }
       .mode-chip,.icon-btn { min-height:36px }
+    }
+@media (min-width:500px) and (max-height:540px) {
+      #frost-overlay .modal-panel { max-width:780px }
+      #frost-overlay .modal-head { padding:5px 12px; font-size:15px }
+      #frost-overlay .modal-body { display:grid; grid-template-columns:40fr 60fr; padding:8px; gap:9px }
+      #frost-overlay .shop-npc-bar { display:block; padding:9px; margin:0; align-self:center }
+      #frost-npc-img { float:left; width:62px; height:62px; margin:0 8px 2px -4px }
+      #frost-quote { font-size:13px; line-height:1.4; text-wrap:wrap }
+      #frost-hint { display:none }
+      .frost-stage { padding:6px; gap:5px; justify-content:center }
+      #frost-canvas { width:clamp(200px, 240vh - 450px, 420px) }
+      #frost-overlay .pause-footer { padding:6px 10px 9px }
+      #frost-overlay .pause-footer button { flex:1; min-height:40px; padding:4px; font-size:14px }
     }
 @media (max-height:350px) and (max-width:479px) {
       #rpg-dialogue .parch-frame { padding:6px 9px 10px }
@@ -1325,7 +1360,7 @@
           <div class="event-row"><b id="event-count"></b><span id="event-time"></span></div>
           <div id="event-meter" aria-hidden="true"></div>
           <div class="event-row"><span id="event-best"></span><b id="event-prize"></b></div>
-          <footer><button class="px-btn" id="event-exit"></button><button class="px-btn gold" id="event-retry"></button></footer>
+          <footer><button class="px-btn" id="event-retry"></button><button class="px-btn gold" id="event-exit"></button></footer>
         </section>
       </div>
       <span id="save-warning" class="hidden" role="status"></span>
@@ -6584,11 +6619,12 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
     masterGain.gain.value = muted ? 0 : 0.36;
 
     backingBus=ctx.createGain();backingBus.connect(masterGain);
-    parkBus=ctx.createGain();parkBus.connect(backingBus);
-    gameBus=ctx.createGain();gameBus.gain.value=0;gameBus.connect(backingBus);
+    skateBus=ctx.createGain();skateBus.connect(backingBus);
+    parkBus=ctx.createGain();parkBus.connect(skateBus);
+    gameBus=ctx.createGain();gameBus.gain.value=0;gameBus.connect(skateBus);
     stageBus=ctx.createGain();stageBus.gain.value=0;
     stageTone=ctx.createBiquadFilter();stageTone.frequency.value=750;
-    stageBus.connect(stageTone).connect(backingBus);
+    stageBus.connect(stageTone).connect(skateBus);
 
     // Subtle festive hall echo
     delayNode = ctx.createDelay(0.4);
@@ -6782,7 +6818,17 @@ function hasTangentCrossed(prevPost, nextPost, target, winding = 1) {
 
   // Both arrangements run on the same eighth-note grid. Distance changes
   // filter and balance only, never the transport or the boost clock.
-  let parkBus,stageBus,stageTone,stageMix=0,gameBus,gameTrack="",gameStep=0;
+  let skateBus,parkBus,stageBus,stageTone,stageMix=0,gameBus,gameTrack="",gameStep=0;
+  // Briefly make room for a confirmed accent on either map. Keep this
+  // envelope independent of the menu, battle and DJ crossfade gains.
+  function accentSkate(){
+    if(!skateBus||!playing||muted||battleMode||ultMode)return;
+    const t=ctx.currentTime,g=skateBus.gain;
+    g.setValueAtTime(1,t);
+    g.linearRampToValueAtTime(.76,t+.028);
+    g.setValueAtTime(.76,t+.114);
+    g.linearRampToValueAtTime(1,t+.294);
+  }
   function bandBus(){return ending?ending.bus:facing?masterGain:battleMode||ultMode?backingBus:parkBus}
   function setStageMix(mix,track=""){
     if(!stageBus)return;
@@ -16266,6 +16312,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   global.SONGHUA_BGM = {
     setStageMix,
     skatingBeat,
+    accentSkate,
     title: "松花江雪舞 · GBA 圣诞冬日战曲",
     start,
     stop,
@@ -16402,7 +16449,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       wardrobeStats: "转速:{rpm} · 重量:{mass} · 鞭力:{whip}",
       wardrobeGoShop: "前往陀螺大叔小摊购买",
       wardrobeGoFrost: "冰花拓印限定隐藏款",
-      popWhip: "啪！",
       popRingOut: "出界！",
       popSpinOut: "停转！",
       popKo: "KO!",
@@ -16506,7 +16552,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       wardrobeStats: "RPM:{rpm} · Mass:{mass} · Whip:{whip}",
       wardrobeGoShop: "Buy at Top Maker's stall",
       wardrobeGoFrost: "Frost Prints exclusive",
-      popWhip: "CRACK!",
       popRingOut: "RING OUT!",
       popSpinOut: "STOPPED!",
       popKo: "KO!",
@@ -16610,7 +16655,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       wardrobeStats: "回転:{rpm} · 重量:{mass} · 打力:{whip}",
       wardrobeGoShop: "コマ屋のおじさんの露店で購入",
       wardrobeGoFrost: "氷の花うつし限定シークレット",
-      popWhip: "パシッ！",
       popRingOut: "場外！",
       popSpinOut: "回転停止！",
       popKo: "KO!",
@@ -17115,6 +17159,46 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       }
     }
 
+    // Cmaj7, Am7, D7 lead into the eighth beat's Gadd9. Only the
+    // current hit is scheduled, so a missed beat stops the progression.
+    const skatingChords = [
+      [48,64,67,83,.76],
+      [45,60,64,79,.88],
+      [50,60,66,81,1]
+    ].map(([bass,lower,upper,melody,gain])=>{
+      const hz=note=>440*Math.pow(2,(note-69)/12);
+      return [hz(bass),hz(lower),hz(upper),hz(melody),gain];
+    });
+    function skatingChord(c,now,index){
+      const [bass,lower,upper,melody,a]=skatingChords[index];
+      function bell(hz,level,delay,len,shape="sine",rise=.006,bend=1.002){
+        const t=now+delay;
+        const o=c.createOscillator(),g=c.createGain();
+        o.type=shape;
+        o.frequency.setValueAtTime(hz*bend,t);
+        o.frequency.exponentialRampToValueAtTime(hz,t+.024);
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(level,t+rise);
+        g.gain.exponentialRampToValueAtTime(level*.5,t+len*.27);
+        g.gain.exponentialRampToValueAtTime(.00004,t+len);
+        g.gain.linearRampToValueAtTime(0,t+len+.004);
+        o.connect(g).connect(c.destination);
+        o.start(t);o.stop(t+len+.006);
+      }
+      // Let the whip transient pass, then ring above the flute and stage beat.
+      // The fifth hit has one clear chime. Six and seven add short reflections.
+      window.SONGHUA_BGM?.accentSkate?.();
+      bell(bass,.056*a,.008,.28,"triangle",.009);
+      bell(lower,.066*a,.018,.34,"triangle",.008);
+      bell(upper,.057*a,.023,.35);
+      bell(melody*.5,.046*a,.026,.31);
+      bell(melody,.144*a,.034,.386,"sine",.005,1.012);
+      bell(melody*2,.091*a,.036,.282,"sine",.003,1.018);
+      bell(melody*3.01,.032*a,.034,.108,"sine",.002,1.035);
+      if(index>0)bell(melody*2,.060*a,.120,.218,"sine",.003,1.008);
+      if(index===2)bell(upper*4,.053,.192,.169,"sine",.003,1.006);
+    }
+
     function playWhip(power, streak=0) {
       const c = ensure(); if (!c) return;
       const now = c.currentTime;
@@ -17130,21 +17214,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       if(streak===8){
         perfectEight(c,now);
       }else if(bright){
-        // Progressive ice clicks: separate the brittle onset from the ring
-        // and add a second, then a third reflection on consecutive beats.
-        const level=streak-5,hz=[650,936,1310][level];
-        for(let j=0;j<=level;j++)for(const partial of [1,2.13]){
-          const start=now+.012+j*.053,end=start+.22/partial;
-          const o=c.createOscillator(),g=c.createGain();
-          o.type="sine";o.frequency.setValueAtTime(hz*partial*1.21,start);
-          o.frequency.exponentialRampToValueAtTime(hz*partial,start+.018);
-          const peak=(.158+level*.012)/(partial*partial*(1+.54*j));
-          g.gain.setValueAtTime(0,start);
-          g.gain.linearRampToValueAtTime(peak,start+.003);
-          g.gain.exponentialRampToValueAtTime(peak*.32,start+.05);
-          g.gain.exponentialRampToValueAtTime(.0001,end);
-          o.connect(g).connect(c.destination);o.start(start);o.stop(end+.01);
-        }
+        skatingChord(c,now,streak-5);
       }else if (power > 0.65) {
         const o = c.createOscillator(), g2 = c.createGain();
         o.type = "triangle"; o.frequency.setValueAtTime(620, now); o.frequency.exponentialRampToValueAtTime(1440, now + 0.12);
@@ -18394,7 +18464,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     // Overworld Player (Kid + Realistic Small Bound Top with Save-the-Top Wobble!)
     ow: {
       x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0,
-      topX: 0, topY: 16, topSpin: 0, airWhip:false, beatHop:false,
+      topX: 0, topY: 16, topSpin: 0, airWhip:false, groundWhip:false, beatHop:false,
       topEnergy: 1.0, topWobble: 0,
       animState: "idle", animTimer: 0,
       nextBoostMs: 0,
@@ -18673,8 +18743,10 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       });
     }
   }
-  function spawnPopup(wx, wy, wz, text, color, scale) {
-    state.popups.push({ wx, wy, wz, text, color, scale: scale || 1.0, life: 0.72, maxLife: 0.72 });
+  function spawnPopup(wx, wy, wz, text, color, scale = 1, life = .72) {
+    const pop = { wx, wy, wz, text, color, scale, life, maxLife: life };
+    state.popups.push(pop);
+    return pop;
   }
   function spawnShockwave(x, y, maxR, color, thickness) {
     state.shockwaves.push({ x, y, r: 4, maxR, color, thickness: thickness || 2.5, life: 0.36, maxLife: 0.36 });
@@ -20803,6 +20875,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     state.mode = "battle";
     state.paused = false;
     pauseEl.classList.add("hidden");
+    setCastHud(false);
     battleHudEl.classList.remove("hidden");
     resultEl.classList.add("hidden");
     const actLbl = document.getElementById("act-mode-lbl");
@@ -20835,6 +20908,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     sfx.stopCall();
     resultEl.classList.add("hidden");
     battleHudEl.classList.add("hidden");
+    setCastHud(false);
     pauseEl.classList.add("hidden");
     const wbBtn = document.getElementById("btn-wardrobe");
     if (wbBtn) wbBtn.classList.remove("hidden");
@@ -21270,7 +21344,17 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     const space=Math.min(680,frameWidth/px*(portrait?0.85:mobile?0.43:.77));
     const landscape=mobile&&!portrait;
     const floor=frameHeight/2-(arenaFrame?arenaFrame.offset:0);
-    const y=AH+Math.min(landscape?207:170,(floor-12)/px-69);
+    // Read the resting card geometry once per layout. The portrait extends
+    // above the panel, and transforms during the slide do not affect offsets.
+    if(ci.w!==frameWidth||ci.h!==frameHeight){
+      const card=battleHudEl.querySelector(".player-status");
+      const face=card.querySelector(".p-portrait");
+      ci.w=frameWidth;ci.h=frameHeight;
+      ci.leftRoom=frameWidth/2-card.offsetLeft-card.offsetWidth;
+      ci.reserve=card.offsetLeft+card.offsetHeight+Math.max(0,-face.offsetTop);
+    }
+    const reserve=ci.leftRoom>=space*px/2+10?0:ci.reserve;
+    const y=AH+Math.min(landscape?207:170,(floor-reserve-12)/px-69);
     ctx.save();ctx.translate(520,y);ctx.textAlign="center";ctx.textBaseline="middle";
     const font=n=>{ctx.font="900 "+n+"px "+type};
     font(50);
@@ -21555,6 +21639,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       firedSound:false,hitTick:0,pulses:[],hits:new Map(),meteors,
     };
     b.cutIn=spiritTitle(f,style);
+    setCastHud(true);
     state.shake = Math.max(state.shake, 6.0);
     for (let k = 0; k < 22; k++) {
       const a = (k / 22) * Math.PI * 2;
@@ -21583,6 +21668,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     state.mode = "battle_result";
     resetGestures();
     battleHudEl.classList.add("hidden");
+    setCastHud(false);
     resultEl.querySelector(".parch-body").scrollTop = 0;
     state.camZoom = 1.0;
     b.activeUlt = null;
@@ -21665,11 +21751,17 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
           victim.lastPush==="hit"?tr("碰撞后出界 · 朝场心回拉","Knocked out · Whip toward center","弾かれて場外へ · 中央へ打ち返そう"):
           victim.lastPush==="chain"?tr("冲太快出界 · 缓一鞭","Overshot the rim · Space out your whips","勢い余って場外へ · 連打を控えよう"):
           tr("冲出红线 · 提前往回抽","Ring out · Aim inward sooner","場外へ · 早めに中央へ戻そう");
-      }else resMetaEl.textContent=(victim?(victim.def.isPlayer?tr("你","You","あなた"):victim.def.shortName)+" "+reason+" · ":"")+t("resMetaLose",{combo:b.maxCombo});
+      }else{
+        const combo=document.createElement("span");
+        combo.textContent=t("resMetaLose",{combo:b.maxCombo});
+        resMetaEl.replaceChildren(combo);
+        if(victim){
+          const name=victim.def.isPlayer?tr("你","You","あなた"):victim.def.shortName;
+          resMetaEl.prepend(name+" "+reason+" · ");
+        }
+      }
     }
     if(npc.final&&b.win){beginFinale(alreadyClear);return}
-    if(firstPass)resMetaEl.textContent+=" · "+tr("江东牌楼已开","East Gate open","東の牌楼が開いた！");
-    if(progress.pass&&npc.rival&&!alreadyClear)resMetaEl.textContent+=" · "+objective();
     retryBtn.textContent = hasNextStage ? t("resNextStage", { next: state.royaleStage + 1 }) : t("resRetry");
     const back=el("btn-res-back"),primary=hasNextStage?retryBtn:back;
     // Keep visual order, tab order and the default action in sync.
@@ -21710,7 +21802,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
   }
 
-  // ---- Overworld Whip-Skate Burst (Manual = Crisp t("popWhip") ONLY!) ----
+  // ---- Overworld Whip-Skate Burst ----
   const beatColors=["#ff8b9a","#ffc878","#fff38b","#87ffc3","#78faff","#a6bdff","#dfacff","#ffa5e6"];
   let streak=0,lastBeat=null,steeringUntil=-1;
   function resetBeat(){streak=0;lastBeat=null;steeringUntil=-1}
@@ -21756,6 +21848,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     }
     ow.animState = "whip";
     ow.airWhip=!isAuto&&ow.z>0;
+    ow.groundWhip=!isAuto&&!ow.airWhip;
     ow.beatHop=false;
     if(!isAuto)ow.skateWhipTimer=.8;
     ow.animTimer = 0;
@@ -21787,16 +21880,53 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       }
       ow.vx += dx * 175; ow.vy += dy * 175;
       spawnParticles(ow.topX, ow.topY, 6, 12, 2, 78, 56, 2.2, 0.34);
-      spawnShockwave(ow.topX,ow.topY,24,"#ffe45c",2);
       if(count===8){
         ow.beatHop=true;
         spawnShockwave(ow.topX,ow.topY,57,"#efffff",3);
         state.shockwaves[state.shockwaves.length-1].prism=true;
         spawnPopup(ow.topX,ow.topY,43,tr("完美八拍！","PERFECT 8!","８連ビート！"),"#ffffff",1.35);
         state.popups[state.popups.length-1].prism=true;
-      }else spawnPopup(ow.topX,ow.topY,22,t("popWhip"),"#ffe45c",1.15);
+      }
       sfx.playWhip(.88,count);
     }
+  }
+
+  // Only the skater steers. Follow the direction of travel on fast ice,
+  // then ease back to the facing direction as the skater comes to rest.
+  function followSkater(ow,oldX,oldY,dt){
+    const fx=-Math.sin(ow.yaw),fy=Math.cos(ow.yaw);
+    const speed=Math.hypot(ow.vx,ow.vy),drift=.72*smoothstep((speed-8)/95);
+    const inv=1/Math.max(1,speed);
+    // Leave this blend unnormalized so the top cuts inside a corner.
+    const gx=17*mix(fx,ow.vx*inv,drift),gy=17*mix(fy,ow.vy*inv,drift);
+    let x=ow.topX-oldX,y=ow.topY-oldY;
+    const steps=Math.max(1,Math.ceil(dt*60)),pull=1-Math.exp(-13*dt/steps);
+    for(let i=0;i<steps;i++){
+      // On a reversal the direct path can cross the boots. Bias the chord
+      // toward the nearer side, retaining the entry side through the turn.
+      const cross=x*gy-y*gx,dot=x*gx+y*gy;
+      const side=(cross<0?-1:1)*smoothstep(-dot/100)*smoothstep(1-Math.abs(cross)/170);
+      const bend=side*15/Math.max(1,Math.hypot(x,y));
+      // Bound the first step even if a boosted reversal flips velocity at once.
+      const dx=gx-y*bend-x,dy=gy+x*bend-y;
+      const gain=Math.min(pull,210*dt/steps/Math.max(1,Math.hypot(dx,dy)));
+      const nx=x+dx*gain,ny=y+dy*gain;
+      const clearance=Math.max(1,10.5/Math.max(.01,Math.hypot(nx,ny)));
+      x=nx*clearance;y=ny*clearance;
+    }
+    const top={x:ow.x+x,y:ow.y+y,vx:0,vy:0};
+    constrainSkater(top);
+    // When pinned against a wall, tuck the top to the nearer free side.
+    if((top.x-ow.x)**2+(top.y-ow.y)**2<100){
+      const dx=Math.cos(ow.yaw),dy=Math.sin(ow.yaw);
+      const side=(ow.topX-oldX)*dx+(ow.topY-oldY)*dy<0?-1:1;
+      for(const offset of [side,-side]){
+        top.x=ow.x+offset*dx*13;top.y=ow.y+offset*dy*13;
+        constrainSkater(top);
+        if((top.x-ow.x)**2+(top.y-ow.y)**2>=100)break;
+      }
+    }
+    ow.topX=top.x;ow.topY=top.y;
   }
 
   // ---- Gamepad Polling (Auto-Switches to Gamepad Mode!) ----
@@ -22050,24 +22180,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         tickActivity(dt);
         if(state.mode!=="overworld")return;
       }
-      const goalTopX = ow.x - Math.sin(ow.yaw) * 17;
-      const goalTopY = ow.y + Math.cos(ow.yaw) * 17;
-      // Carry the top with the skater on the ice. Ease only the turn, so a
-      // midair boost cannot pull the top under the player's feet.
-      const top={x:mix(ow.topX+ow.x-oldX,goalTopX,clamp(dt*11,0,1)),
-        y:mix(ow.topY+ow.y-oldY,goalTopY,clamp(dt*11,0,1)),vx:0,vy:0};
-      constrainSkater(top);
-      // When pinned against a wall, tuck the top to the nearer free side.
-      if((top.x-ow.x)**2+(top.y-ow.y)**2<100){
-        const dx=Math.cos(ow.yaw),dy=Math.sin(ow.yaw);
-        const side=(ow.topX-oldX)*dx+(ow.topY-oldY)*dy<0?-1:1;
-        for(const offset of [side,-side]){
-          top.x=ow.x+offset*dx*13;top.y=ow.y+offset*dy*13;
-          constrainSkater(top);
-          if((top.x-ow.x)**2+(top.y-ow.y)**2>=100)break;
-        }
-      }
-      ow.topX=top.x;ow.topY=top.y;
+      followSkater(ow,oldX,oldY,dt);
 
       // Interactive Ice Prop Physics (Zero slowdown to player!):
       // - Snowman & Lantern: REAL 2-axis rigid-body roly-poly (不倒翁) pendulum tilt — snaps rapidly to a big angle on fast whip-sprints!
@@ -22180,6 +22293,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     // Local pulses and the single global hit use the same clock as the pose atlas.
     if (b.activeUlt) {
       const u = b.activeUlt, c = u.caster;
+      // Restore controls when the player can act again, including enemy summons.
+      const unlock=c.def.isPlayer?u.dur:CAST_STRIKE;
+      if(u.timer<unlock&&u.timer+realDt>=unlock)setCastHud(false);
       u.timer += realDt;
       // Every player summon has one arena-wide hit plus the beast's local attacks.
       if(c.def.isPlayer&&u.timer>=3.12&&!u.worldHit){
@@ -22671,6 +22787,22 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       iceView.colors.set(buf32);iceView.depth.set(zBuf);iceView.key=key;
     }
     iceCandidate=key;
+  }
+
+  // Paint the marker on the fresh ice, outside its cache and beneath all
+  // scenery and skaters. Keep the ground depth and IDs for lights and shadows.
+  function drawSkaterRing(cam){
+    const {buf32}=stage,r=11,s=cam.squash,rows=Math.ceil(r*s+1);
+    for(let y=-rows;y<rows;y++){
+      const v=(y+.5)/s,base=(cam.originY+y)*AW+cam.originX;
+      for(let x=-r-1;x<=r;x++){
+        const u=x+.5,delta=Math.abs(u*u+v*v-r*r),gradient2=4*(u*u+v*v/(s*s));
+        // Distance to the ellipse keeps the same 1.5 px stroke at every pitch.
+        if(delta*delta>=1.25*1.25*gradient2)continue;
+        const a=Math.min(1,1.25-delta/Math.sqrt(gradient2)),c=buf32[base+x];
+        buf32[base+x]=packRgba(mix(c&255,76,a)|0,mix(c>>8&255,255,a)|0,mix(c>>16&255,136,a)|0);
+      }
+    }
   }
 
   function drawGroundShadow(wx, wy, rx, ry, cam, clipR) {
@@ -23739,17 +23871,19 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   // Only offset the rendered top. Feeding the kick back into steering would
   // extend the tether on turns and move the collision proxy on the next tick.
   function whipTopPose(ow){
-    const t=ow.animTimer,half=.15;
-    if(ow.animState!=="whip"||(!ow.airWhip&&!ow.beatHop)||t>=(ow.airWhip?2*half:.28))return null;
+    const t=ow.animTimer,air=ow.airWhip;
+    const end=air ? .32 : ow.groundWhip ? .15 : 0;
+    if(ow.animState!=="whip"||(t>=end&&(!ow.beatHop||t>=.28)))return null;
     const u=Math.min(t/.28,1);
     const top={x:ow.topX,y:ow.topY,z:ow.beatHop?4*11*u*(1-u):0,vx:0,vy:0};
-    if(ow.airWhip){
+    if(t<end){
       const dx=top.x-ow.x,dy=top.y-ow.y,d=Math.hypot(dx,dy);
       // A top tucked to the side at a wall must not kick across the player.
       if(d>0 && dy*Math.cos(ow.yaw)-dx*Math.sin(ow.yaw)>d*.5){
-        // Mirrored cubics give linear acceleration on each leg and zero
-        // speed at launch, full reach and return, before the 320 ms cooldown.
-        const kick=10*smoothstep(1-Math.abs(t-half)/half);
+        // The stronger air stroke eases into a 50 ms hold. Both poses
+        // return to the moving tether before the next manual boost.
+        const leg=air ? .135 : .075;
+        const kick=(air?14:5)*smoothstep(Math.min(t,end-t)/leg);
         top.x+=dx*kick/d;top.y+=dy*kick/d;
         constrainSkater(top);
         if((top.x-ow.topX)*dx+(top.y-ow.topY)*dy<0){
@@ -23895,6 +24029,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     fx.clear();
 
     if (!isBattle) {
+      if(state.mode!=="finale")drawSkaterRing(cam);
       pid=gatherSkatersAndScenery(draws,cam,pid);
       actorParts=draws.slice(-2);
       const ow=state.ow;
@@ -24155,9 +24290,6 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
         const tag = npc.activity ? (npc.dj?"♫ ":"⚑ ")+npc.name : npc.npcType ? npc.name : beaten ? `✓ ${npc.name}` : (npc.battleType === "royale" ? `★ ${npc.name}` : `⚔ ${npc.name}`);
         drawCrispText(ctx, tag, dp.x, dp.y, 15, beaten ? "#7affad" : "#ffe96b");
       }
-      const pp = toDisplayPt(project(state.ow.x, state.ow.y, 1, cam).sx, project(state.ow.x, state.ow.y, 1, cam).sy);
-      ctx.strokeStyle = "#4cff88"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(pp.x, pp.y, 22, 22 * cam.sp, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     } else {
       // ---- BATTLE MODE 2D OVERLAYS ----
@@ -24480,6 +24612,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       track.classList.toggle("ram-meter",f.body==="emperor");
       track.classList.toggle("ram-ready",f.body==="emperor"&&pct>=80);
     }
+  }
+  const actionMenu=battleHudEl.querySelector(".action-menu");
+  function setCastHud(active){
+    battleHudEl.classList.toggle("casting",active);
+    actionMenu.inert=active;
   }
   function updateBattleHUD() {
     if (state.mode !== "battle") return;
@@ -25069,13 +25206,8 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     sctx.strokeRect(4, 4, W - 8, H - 8);
 
     if (!frostCard.active) {
-      sctx.fillStyle = "#ffe97a";
-      sctx.font = `900 17px "Courier New", "Noto Sans SC", monospace`;
-      sctx.textAlign = "center"; sctx.textBaseline = "middle";
-      sctx.fillText(t("frostHeader"), W / 2, H / 2 - 14);
-      sctx.fillStyle = "#9beeff";
-      sctx.font = `800 12px "Courier New", "Noto Sans SC", monospace`;
-      sctx.fillText(t("frostFoilHint"), W / 2, H / 2 + 16);
+      // An unopened sheet is only a preview. Buying it selects the motifs.
+      sctx.drawImage(makeFoil([]),0,0);
       return;
     }
 
@@ -25147,10 +25279,19 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
     prepareTicket(slots,tripleMatch?ticket.award:null,mask);
   }
 
-  function prepareTicket(slots,award,revealed){
-    btnFrostBuy.disabled=true;
-    frostCard.award=award;
-    frostCard.dragging=false;
+  // One half of a six-armed snowflake, from the centre outwards.
+  const foilCrystal=[
+    ".....##...##.....",
+    "....##.#.#.##....",
+    "..###.#####.###..",
+    ".##..#..#..#..##.",
+    "....#..###..#....",
+    "....#.#####.#....",
+    ".....#..#..#.....",
+    "........#........",
+    "........#........"
+  ];
+  function makeFoil(revealed){
     // Build metallic glitter silver/gold foil offscreen canvas
     const fc = document.createElement("canvas");
     fc.width = frostCanvas.width; fc.height = frostCanvas.height;
@@ -25169,19 +25310,31 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
       for (let py = r.y + 6; py < r.y + r.h - 6; py += 12) {
         for (let px = r.x + 6; px < r.x + r.w - 6; px += 12) fctx.fillRect(px, py, 4, 4);
       }
-      fctx.fillStyle = "#2b3654";
-      fctx.font = `900 15px "Courier New", "Noto Sans SC", monospace`;
-      fctx.textAlign = "center"; fctx.textBaseline = "middle";
-      fctx.fillText(`★ ${i + 1} ★`, r.x + r.w / 2, r.y + r.h / 2);
+      // A recessed ice seal, drawn in the foil so it rubs away with it.
+      const cx=r.x+r.w/2,cy=r.y+r.h/2;
+      for(const [dy,color] of [[2,"#e7f5ff"],[0,"#466288"]]){
+        fctx.fillStyle=color;
+        for(let y=-8;y<=8;y++){
+          const row=foilCrystal[Math.abs(y)];
+          for(let x=-8;x<=8;x++)if(row[x+8]==="#")
+            fctx.fillRect(cx+3*x-1,cy+3*y-1+dy,3,3);
+        }
+      }
     }
+    return fc;
+  }
 
+  function prepareTicket(slots,award,revealed){
+    btnFrostBuy.disabled=true;
+    frostCard.award=award;
+    frostCard.dragging=false;
     frostCanvas.classList.add("rubbing");
     frostCard.active = true;
     frostCard.settled = false;
     frostCard.slots = slots;
     frostCard.revealed = revealed;
     frostCard.cleared = [0,0,0];
-    frostCard.foilCanvas = fc;
+    frostCard.foilCanvas = makeFoil(revealed);
     if (frostResultEl) frostResultEl.textContent = t("frostReady");
     if(state.mode==="frost")refreshTicketOffer();
     renderFrostCanvas();
@@ -25281,6 +25434,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   if (btnFrostBuy) btnFrostBuy.addEventListener("click", startFrostPrint);
   const btnFrostClose = document.getElementById("btn-frost-close");
   if (btnFrostClose) btnFrostClose.addEventListener("click", () => {
+    frostCard.dragging=false;
     if(window.SONGHUA_BGM)window.SONGHUA_BGM.endTicketAudio();
     if (frostOverlayEl) frostOverlayEl.classList.add("hidden");
     state.activeNpc = null;
@@ -25291,6 +25445,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   function pendingCard(){return frostCard.active&&!frostCard.settled}
   function allPaints(){return SKIN_CATALOG.every(s=>!s.hidden||state.ownedSkins.includes(s.id))}
   function refreshTicketOffer(){
+    el("frost-hint").hidden=!pendingCard();
     const demo=!learned("ticket");
     btnFrostBuy.textContent=demo?tr("免费体验","Free card","無料で試す"):t("btnFrostBuy");
     if(demo){
@@ -25315,11 +25470,17 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   }
   function openFrostModal() {
     state.mode = "frost";
+    if(!pendingCard()){
+      Object.assign(frostCard,{active:false,settled:false,slots:[],award:null,
+        revealed:[false,false,false],cleared:[0,0,0],foilCanvas:null,dragging:false});
+      frostCanvas.classList.remove("rubbing");
+      btnFrostBuy.disabled=false;
+    }
     refreshTicketOffer();
-    if(pendingCard())frostResultEl.textContent=t("frostReady");
-    else if(!frostCard.active)frostResultEl.textContent=t("frostPrompt");
+    frostResultEl.textContent=t(pendingCard()?"frostReady":"frostPrompt");
     if (frostNpcImgEl && P) frostNpcImgEl.src = P.get("printmaker", "normal");
     if (frostOverlayEl) frostOverlayEl.classList.remove("hidden");
+    frostOverlayEl.querySelector(".modal-body").scrollTop=0;
     syncCoinsUI();
     renderFrostCanvas();
     syncTouchControlsVisibility();
