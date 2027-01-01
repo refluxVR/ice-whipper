@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="version" content="2.1.1">
+  <meta name="version" content="2.1.2">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c162c">
@@ -18531,7 +18531,12 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   const keyUltEl = document.getElementById("key-ult");
 
   function setInputMode(mode) {
-    if (state.inputMode === mode) return;
+    if (state.inputMode === mode) {
+      // A restored view can have stale controls even when the input did not change.
+      if (mode === "touch" && state.mode === "overworld" && !state.paused &&
+          touchControlsEl && touchControlsEl.classList.contains("hidden")) syncTouchControlsVisibility();
+      return;
+    }
     state.inputMode = mode;
     battleHudEl.dataset.controls = mode;
     cornerToolsEl.dataset.controls=mode;
@@ -24856,6 +24861,11 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   window.addEventListener("pointerup",releaseWhip);
 
   // ---- Touch Virtual Joystick (Overworld Touch Mode) ----
+  // Menu buttons bypass the playfield handler. Resume with the device that
+  // actually pressed the button, including on hybrid touchscreen laptops.
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" && e.target.closest("button")) setInputMode("touch");
+  }, true);
   const touchStickEl = document.getElementById("touch-stick");
   const touchKnobEl = document.getElementById("touch-knob");
   function beginStick(e, floating) {
@@ -25898,8 +25908,12 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xRE9ocwYgNGwElgCA3AePgF6QFA4A0aoQhA
   document.addEventListener("visibilitychange", () => {
     if(window.SONGHUA_BGM)window.SONGHUA_BGM.pauseEnding(document.hidden);
     if(document.hidden){lastTs=null;nextPaint=0;pauseOnLeave()}
+    else syncTouchControlsVisibility();
   });
   window.addEventListener("pagehide", pauseOnLeave);
+  window.addEventListener("pageshow", e => {
+    if (e.persisted) syncTouchControlsVisibility();
+  });
 
   const initialCampaign=campaignSnapshot();
   restoreGame();
